@@ -1,4 +1,3 @@
-# josipdrazin.github.io
 # NPUI (NoProblemUserInterface), Browser Extensions and more
 
 A zero-dependency, lightweight JavaScript UI widget library (`NPUI.js`) and multi-language declaration parser (`NPLangs.js`) built to run natively in modern browsers (WebExtensions) as well as legacy MSHTML/jN hosts.
