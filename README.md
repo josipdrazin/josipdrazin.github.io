@@ -3,8 +3,11 @@
 A zero-dependency, lightweight JavaScript UI widget library (`NPUI.js`) and multi-language declaration parser (`NPLangs.js`) built to run natively in modern browsers (WebExtensions) as well as legacy MSHTML/jN hosts.
 
 This repository includes two developer sidebar extensions built on top of `NPUI`:
-1. **NPUI Code Outliner** — Filterable symbol outline, comment bookmark scanner, and persistent line pinner for GitHub, GitLab, raw files, and web editors.
-2. **NPUI JSON Inspector** — Interactive `TreeView` + `GridView` JSON explorer with live search highlighting, JSONPath copy, and automatic array-to-table conversion.
+* **NPUI Code Outliner** — Filterable symbol outline, comment bookmark scanner, and persistent line pinner for GitHub, GitLab, raw files, and web editors.
+* **NPUI JSON Inspector** — Interactive `TreeView` + `GridView` JSON explorer with live search highlighting, JSONPath copy, and automatic array-to-table conversion.
+## More Projects
+* **[Portable HTML Slideshow Builder](https://github.com)** — Single-file offline HTML presentation compiler in Python with symbolic 2D grid layouts, Web Audio visualizer, and PDF/PPTX exports.
+* **[jN Notepad++ UI Toolkit (`jn-npp-ui`)](https://github.com)** — ES3 widget toolkit, offline documentation viewer, and SketchPad plugin for Notepad++.
 
 ---
 
