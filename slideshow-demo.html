@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>examples</title>
+<style>
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+	background: #111; color: #eee; font-family: 'Segoe UI', Tahoma, sans-serif;
+	height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+}
+
+#stage {
+	flex: 1; display: flex; align-items: center; justify-content: center;
+	padding: 20px; position: relative; overflow: hidden;
+}
+
+
+
+#slide-img {
+	max-width: 100%; max-height: 100%; object-fit: contain;
+	box-shadow: 0 8px 32px rgba(0,0,0,0.65); border-radius: 4px;
+	cursor: zoom-in;
+}
+
+/* Standalone Text Slide (Legacy support) */
+#text-slide {
+	width: 94vw; height: calc(100vh - 76px);
+	background: #1c1c1e; border: 1px solid #333;
+	border-left: 5px solid #0078d7; border-radius: 6px; padding: 24px 30px;
+	box-shadow: 0 12px 40px rgba(0,0,0,0.6); display: none;
+	flex-direction: column; overflow: hidden;
+}
+
+#text-slide.zoomable { height: calc(100vh - 76px); }
+#text-slide h1 { font-size: 26px; margin-bottom: 12px; color: #ffffff; flex-shrink: 0; }
+
+#text-slide-viewport {
+	flex: 1; width: 100%; overflow: auto; position: relative;
+	display: flex; align-items: center; justify-content: center;
+}
+#text-slide.zoomable #text-slide-viewport { overflow: hidden; cursor: grab; }
+#text-slide.zoomable #text-slide-viewport:active { cursor: grabbing; }
+
+#text-slide-body {
+	width: 100%; font-size: 18px; line-height: 1.5; color: #d4d4d4;
+	transform-origin: center center; transition: transform 0.06s ease-out;
+}
+
+/* Unified Split / Variant Slide Layout */
+#split-slide {
+	width: 94vw; height: calc(100vh - 76px);
+	background: #1c1c1e; border: 1px solid #333;
+	border-left: 5px solid #0078d7; border-radius: 6px; padding: 20px 24px;
+	box-shadow: 0 12px 40px rgba(0,0,0,0.6); display: none;
+	flex-direction: column; overflow: hidden;
+}
+
+#split-slide h1 { font-size: 24px; margin-bottom: 6px; color: #fff; flex-shrink: 0; }
+#split-subtitle { font-size: 15px; color: #bbb; margin-bottom: 14px; flex-shrink: 0; }
+
+#split-container {
+	flex: 1; display: flex; gap: 16px;
+	min-height: 0; width: 100%;
+}
+
+.split-group-row {
+	display: flex; flex-direction: row; gap: 16px;
+	min-width: 0; min-height: 0;
+}
+
+.split-group-col {
+	display: flex; flex-direction: column; gap: 14px;
+	min-width: 0; min-height: 0;
+}
+
+.split-row {
+	flex: 1 1 0; display: flex; flex-direction: row; gap: 18px;
+	min-height: 0; width: 100%;
+}
+
+.split-pane {
+	position: relative;
+	flex: 1 1 0;
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	min-height: 0;
+	background: #141416;
+	border: 1px solid #3a3a3e;
+	border-radius: 6px;
+	overflow: hidden;
+}
+.split-pane-img {
+	align-items: center;
+	justify-content: center;
+	padding: 12px;
+	position: relative;
+	min-height: 120px;
+}
+
+.split-pane-img img {
+	max-width: 100%; max-height: 100%; object-fit: contain;
+	border-radius: 4px; box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+	cursor: zoom-in;
+}
+
+.split-pane-text {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	padding: 16px 22px;
+	overflow: auto;
+	font-size: 17px;
+	line-height: 1.55;
+	color: #d4d4d4;
+}
+
+
+.split-pane-text ul, .split-pane-text ol { padding-left: 24px; margin: 8px 0; }
+.split-pane-text li { margin-bottom: 8px; }
+
+.split-pane-zoomable {
+	overflow: hidden !important;
+	cursor: grab;
+}
+
+.split-pane-zoomable:active {
+	cursor: grabbing;
+}
+
+.split-zoom-target {
+	width: 100%; height: 100%;
+	display: flex; align-items: center; justify-content: center;
+	transform-origin: center center;
+	transition: transform 0.06s ease-out;
+}
+
+.split-code-bar {
+	display: flex; align-items: center; justify-content: space-between;
+	padding: 8px 12px; background: #222226; border-bottom: 1px solid #333;
+	font-size: 13px; font-weight: bold; color: #4fc3f7; flex-shrink: 0;
+}
+
+.split-copy-btn {
+	background: #2e7d32; color: #fff; border: none; font-size: 12px;
+	padding: 4px 10px; border-radius: 4px; cursor: pointer; margin: 0;
+}
+.split-copy-btn:hover { background: #388e3c; }
+
+.split-code-pre {
+	flex: 1; margin: 0; padding: 14px; overflow: auto;
+	font-family: Consolas, 'Courier New', monospace;
+	font-size: 14px; line-height: 1.5; tab-size: 4;
+	color: #e6edf3; white-space: pre; user-select: text; cursor: text;
+}
+
+.tok-com { color: #8b949e; font-style: italic; }
+.tok-str { color: #a5d6ff; }
+.tok-kw  { color: #ff7b72; font-weight: bold; }
+.tok-num { color: #79c0ff; }
+
+
+.split-pane-auto {
+	flex: 0 0 auto !important;
+	max-height: 35%;
+}
+.split-pane-auto .split-pane-text {
+	flex: 0 0 auto;
+	padding: 10px 18px;
+}
+
+/* Floating Overlay Note Card (for standard image slides) */
+#floating-note {
+	position: absolute; bottom: 24px; right: 24px; max-width: 440px; min-width: 240px;
+	background: rgba(24, 24, 28, 0.92); backdrop-filter: blur(6px);
+	border: 1px solid rgba(255,255,255,0.18); border-left: 4px solid #00a8e8;
+	border-radius: 6px; padding: 14px 18px; color: #f3f3f3;
+	box-shadow: 0 6px 24px rgba(0,0,0,0.55); cursor: move; user-select: text;
+	display: none; z-index: 20;
+}
+#floating-note-title { font-weight: bold; font-size: 14px; color: #4fc3f7; margin-bottom: 6px; }
+#floating-note-body { font-size: 14px; line-height: 1.5; white-space: pre-wrap; }
+
+/* Native Top-Layer <dialog> Lightbox */
+#img-lightbox {
+	margin: auto; padding: 0; border: none; background: transparent;
+	max-width: 95vw; max-height: 94vh; overflow: visible;
+	cursor: zoom-out; outline: none;
+}
+#img-lightbox::backdrop {
+	background: rgba(10, 10, 14, 0.88);
+	backdrop-filter: blur(4px);
+}
+#img-lightbox img {
+	display: block; max-width: 94vw; max-height: 92vh; object-fit: contain;
+	border-radius: 6px; box-shadow: 0 20px 60px rgba(0,0,0,0.9);
+}
+
+#bar {
+	height: 42px; background: #1e1e1e; border-top: 1px solid #333;
+	display: flex; align-items: center; justify-content: space-between; padding: 0 16px; font-size: 13px;
+}
+
+button {
+	background: #2d2d30; color: #fff; border: 1px solid #555; padding: 4px 12px;
+	cursor: pointer; border-radius: 3px; margin-right: 6px;
+}
+button:hover { background: #0078d7; border-color: #0078d7; }
+button.active { background: #0078d7; border-color: #1c97ea; }
+
+#grid-overlay {
+	position: fixed; inset: 0 0 42px 0; background: rgba(15, 15, 18, 0.96);
+	padding: 24px; overflow-y: auto; z-index: 50; display: none;
+	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+	gap: 16px; align-content: start;
+}
+.grid-card {
+	background: #1e1e22; border: 2px solid #333; border-radius: 6px;
+	padding: 10px; cursor: pointer; display: flex; flex-direction: column;
+	height: 170px; overflow: hidden; transition: border-color 0.15s;
+}
+.grid-card:hover { border-color: #4fc3f7; }
+.grid-card.active { border-color: #0078d7; background: #232834; }
+.grid-card img {
+	width: 100%; height: 110px; object-fit: contain; background: #111;
+	border-radius: 3px; margin-bottom: 8px;
+}
+.grid-card-text {
+	flex: 1; font-size: 12px; color: #bbb; overflow: hidden;
+	display: flex; align-items: center; justify-content: center; text-align: center;
+	background: #141416; border-radius: 3px; padding: 6px; margin-bottom: 8px;
+}
+.grid-card-label {
+	font-size: 12px; font-weight: bold; color: #eee;
+	white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* BEGIN ANIMS */
+
+@keyframes animFade {
+	from { opacity: 0; }
+	to { opacity: 1; }
+}
+@keyframes animSlideUp {
+	from { opacity: 0; transform: translateY(22px); }
+	to { opacity: 1; transform: translateY(0); }
+}
+@keyframes animSlideLeft {
+	from { opacity: 0; transform: translateX(36px); }
+	to { opacity: 1; transform: translateX(0); }
+}
+@keyframes animZoomIn {
+	from { opacity: 0; transform: scale(0.94); }
+	to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes spinLoader {
+	to { transform: rotate(360deg); }
+}
+
+.anim-fade { animation: animFade 0.35s ease-out both; }
+.anim-slide-up { animation: animSlideUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.anim-slide-left { animation: animSlideLeft 0.38s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.anim-zoom-in { animation: animZoomIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+.pane-step-hidden {
+	opacity: 0 !important;
+	pointer-events: none;
+}
+
+/* END ANIMS */
+
+.split-pane {
+	position: relative;
+	flex: 1 1 0;
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	min-height: 0;
+	background: #141416;
+	border: 1px solid #3a3a3e;
+	border-radius: 6px;
+	overflow: hidden;
+}
+
+#split-slide, #text-slide, #slide {
+	will-change: transform;
+	transition: transform 0.05s linear;
+}
+
+/* At the bottom of <style> */
+:root {
+	--default-bg: #0b0d14;
+}
+
+body {
+	background-color: transparent;
+	background: var(--slide-bg, var(--default-bg));
+	transition: background 0.4s ease;
+}
+
+
+</style>
+
+</head>
+
+<body>
+	<div id="stage">
+		<img id="slide-img" alt="Slide">
+		<div id="text-slide">
+			<h1 id="text-slide-title"></h1>
+			<div id="text-slide-viewport" title="Scroll wheel to zoom, drag to pan, double-click or press 0 to reset">
+				<div id="text-slide-body"></div>
+			</div>
+		</div>
+		<div id="split-slide">
+			<h1 id="split-slide-title"></h1>
+			<div id="split-subtitle"></div>
+			<div id="split-container"></div>
+		</div>
+		<div id="floating-note" title="Drag to reposition note">
+			<div id="floating-note-title"></div>
+			<div id="floating-note-body"></div>
+		</div>
+	</div>
+
+	<dialog id="img-lightbox" onclick="this.close()"><img id="img-lightbox-target" alt="Zoomed"></dialog>
+
+	<div id="grid-overlay"></div>
+	<div id="bar">
+		<div style="display:flex; align-items:center; gap:4px;">
+			<button onclick="prev()">◀ Prev</button>
+			<button onclick="next()">Next ▶</button>
+			<button id="note-btn" class="active" onclick="toggleNote()">Notes (N)</button>
+			<button id="grid-btn" onclick="toggleGrid()">Grid (G)</button>
+			<button onclick="toggleFull()">Fullscreen (F)</button>
+			<button id="btn-audio" title="Toggle Audio Visualizer">🎵</button>
+			<canvas id="audio-viz" width="120" height="28" style="display:none; border-radius:4px; background:#18181b; border:1px solid #333;"></canvas>
+		</div>
+		<div id="caption"></div>
+		<div id="counter"></div>
+	</div>
+
+
+<script>
+
+
+	let zoomScale = 1, panX = 0, panY = 0;
+	const viewportEl = document.getElementById("text-slide-viewport");
+	const slideBodyEl = document.getElementById("text-slide-body");
+
+	function applyTransform() {
+		slideBodyEl.style.transform = `translate(${panX}px, ${panY}px) scale(${zoomScale})`;
+	}
+
+	function resetZoom() {
+		zoomScale = 1; panX = 0; panY = 0;
+		applyTransform();
+	}
+
+	let zoomEnabled = false;
+
+	viewportEl.addEventListener("wheel", e => {
+		if (!zoomEnabled) return;
+		e.preventDefault();
+		const delta = e.deltaY < 0 ? 1.15 : 0.87;
+		zoomScale = Math.min(5, Math.max(0.4, zoomScale * delta));
+		applyTransform();
+	}, { passive: false });
+
+	viewportEl.addEventListener("dblclick", () => { if (zoomEnabled) resetZoom(); });
+
+	(function makePannable(vp) {
+		let panning = false, sx = 0, sy = 0, ox = 0, oy = 0;
+		vp.addEventListener("mousedown", e => {
+			if (!zoomEnabled || e.button !== 0) return;
+			panning = true; sx = e.clientX; sy = e.clientY; ox = panX; oy = panY;
+		});
+		window.addEventListener("mousemove", e => {
+			if (!panning) return;
+			panX = ox + (e.clientX - sx);
+			panY = oy + (e.clientY - sy);
+			applyTransform();
+		});
+		window.addEventListener("mouseup", () => { panning = false; });
+	})(viewportEl);
+
+	/* Native <dialog> Lightbox click-to-zoom */
+	const lightboxEl = document.getElementById("img-lightbox");
+	const lightboxImg = document.getElementById("img-lightbox-target");
+
+	lightboxEl.addEventListener("close", () => {
+		lightboxImg.src = "";
+	});
+
+	document.getElementById("stage").addEventListener("click", e => {
+		if (wasDragged) { wasDragged = false; return; }
+		const img = e.target.closest("#slide-img, .split-pane-img img, #text-slide-body img");
+		if (!img || !img.src) return;
+		lightboxImg.src = img.src;
+		lightboxEl.showModal();
+	});
+
+	/* Grid overlay */
+	const enableGrid = true;
+	const gridEl = document.getElementById("grid-overlay");
+	const gridBtn = document.getElementById("grid-btn");
+	let gridOpen = false;
+
+	if (!enableGrid && gridBtn) {
+		gridBtn.style.display = "none";
+	}
+
+	function getSlideThumb(s) {
+		if (Array.isArray(s.src) && s.src.length) return s.src[0];
+		if (typeof s.src === "string" && s.src) return s.src;
+		const m = (s.note || "").match(/<img[^>]+src=['"]([^'"]+)['"]/i);
+		return m ? m[1] : null;
+	}
+
+	function toggleGrid(forceState) {
+		if (!enableGrid) return;
+		gridOpen = (typeof forceState === "boolean") ? forceState : !gridOpen;
+		if (gridBtn) gridBtn.className = gridOpen ? "active" : "";
+		if (!gridOpen) {
+			gridEl.style.display = "none";
+			return;
+		}
+		gridEl.innerHTML = "";
+		slides.forEach((s, i) => {
+			const card = document.createElement("div");
+			card.className = "grid-card" + (i === idx ? " active" : "");
+			const thumbSrc = getSlideThumb(s);
+			if (thumbSrc) {
+				const thumb = document.createElement("img");
+				thumb.src = thumbSrc;
+				card.appendChild(thumb);
+			} else {
+				const preview = document.createElement("div");
+				preview.className = "grid-card-text";
+				preview.textContent = s.title || "Text / Diagram Slide";
+				card.appendChild(preview);
+			}
+			const label = document.createElement("div");
+			label.className = "grid-card-label";
+			label.textContent = (i + 1) + ". " + (s.title || s.name || "Slide");
+			card.appendChild(label);
+			card.onclick = () => {
+				idx = i;
+				toggleGrid(false);
+				render();
+			};
+			gridEl.appendChild(card);
+		});
+		gridEl.style.display = "grid";
+	}
+	
+	let activeSplitResets = [];
+	let wasDragged = false;
+
+	function attachZoomPan(vp, target) {
+		let scale = 1, px = 0, py = 0, panning = false, sx = 0, sy = 0, ox = 0, oy = 0;
+
+		function update() {
+			target.style.transform = `translate(${px}px, ${py}px) scale(${scale})`;
+		}
+		function reset() {
+			scale = 1; px = 0; py = 0;
+			update();
+		}
+
+		vp.classList.add("split-pane-zoomable");
+		vp.title = "Scroll wheel to zoom, drag to pan, double-click or press 0 to reset";
+
+		vp.addEventListener("wheel", e => {
+			e.preventDefault();
+			const delta = e.deltaY < 0 ? 1.15 : 0.87;
+			scale = Math.min(5, Math.max(0.4, scale * delta));
+			update();
+		}, { passive: false });
+
+		vp.addEventListener("dblclick", reset);
+
+		vp.addEventListener("mousedown", e => {
+			if (e.button !== 0) return;
+			e.preventDefault(); // Prevents native image ghost-dragging
+			panning = true; wasDragged = false;
+			sx = e.clientX; sy = e.clientY; ox = px; oy = py;
+		});
+		window.addEventListener("mousemove", e => {
+			if (!panning) return;
+			if (Math.abs(e.clientX - sx) > 4 || Math.abs(e.clientY - sy) > 4) wasDragged = true;
+			px = ox + (e.clientX - sx);
+			py = oy + (e.clientY - sy);
+			update();
+		});
+		window.addEventListener("mouseup", () => { panning = false; });
+
+		activeSplitResets.push(reset);
+	}
+	
+	let stepRevealed = 0;
+	let stepTotal = 0;
+	let stepAutoTimer = null;
+
+	function clearStepTimer() {
+		if (stepAutoTimer) {
+			clearInterval(stepAutoTimer);
+			stepAutoTimer = null;
+		}
+	}
+
+	function applySlideAnimation(s, containerEl) {
+		clearStepTimer();
+		stepRevealed = 0;
+		stepTotal = 0;
+		const rawAnim = (s.anim || "").trim().toLowerCase();
+		if (!rawAnim || rawAnim === "none") return;
+
+		const [effect, mode, third] = rawAnim.split(":").map(x => x.trim());
+		const validEffects = ["fade", "slide-up", "slide-left", "zoom-in"];
+		const cls = validEffects.includes(effect) ? `anim-${effect}` : "anim-fade";
+
+		const panes = containerEl.querySelectorAll(".split-pane");
+		if (mode === "stagger" && panes.length > 1) {
+			panes.forEach((p, i) => {
+				p.classList.add(cls);
+				p.style.animationDelay = `${i * 130}ms`;
+			});
+		} else if (mode === "step" && panes.length > 1) {
+			stepTotal = panes.length;
+			stepRevealed = 1;
+			panes.forEach((p, i) => {
+				if (i === 0) {
+					p.classList.add(cls);
+				} else {
+					p.classList.add("pane-step-hidden");
+				}
+			});
+
+			// Auto-reveal remaining panes if ":reveal" or ":reveal=1000" is specified
+			if (third && third.startsWith("reveal")) {
+				const delayMs = parseInt(third.split("=")[1], 10) || 800;
+				stepAutoTimer = setInterval(() => {
+					if (stepRevealed < stepTotal) {
+						next();
+					} else {
+						clearStepTimer();
+					}
+				}, delayMs);
+			}
+		} else {
+			containerEl.classList.remove("anim-fade", "anim-slide-up", "anim-slide-left", "anim-zoom-in");
+			void containerEl.offsetWidth;
+			containerEl.classList.add(cls);
+		}
+	}
+
+	
+	const slides = [{"type": "split", "onRender": "", "zoom": true, "variant": "img", "anim": "fade:step:reveal=120", "title": "1. Portable HTML Slideshow Builder", "note": "Scroll wheel to zoom, drag to pan, or click the diagram to inspect full-screen.", "body": [], "src": ["data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20800%20360%22%20width%3D%22800%22%20height%3D%22360%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3Cmarker%20id%3D%22arrow%22%20viewBox%3D%220%200%2010%2010%22%20refX%3D%228%22%20refY%3D%225%22%20markerWidth%3D%226%22%20markerHeight%3D%226%22%20orient%3D%22auto-start-reverse%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M%200%201%20L%2010%205%20L%200%209%20z%22%20fill%3D%22%234fc3f7%22/%3E%0A%20%20%20%20%3C/marker%3E%0A%20%20%3C/defs%3E%0A%20%20%3Crect%20width%3D%22800%22%20height%3D%22360%22%20rx%3D%2212%22%20fill%3D%22%2318181c%22/%3E%0A%20%20%3Cg%20font-family%3D%22Segoe%20UI%2C%20Tahoma%2C%20sans-serif%22%20font-size%3D%2216%22%20font-weight%3D%22bold%22%20fill%3D%22%23ffffff%22%20text-anchor%3D%22middle%22%3E%0A%20%20%20%20%3Crect%20x%3D%2240%22%20y%3D%22130%22%20width%3D%22170%22%20height%3D%2290%22%20rx%3D%228%22%20fill%3D%22%231f2937%22%20stroke%3D%22%234fc3f7%22%20stroke-width%3D%222%22/%3E%0A%20%20%20%20%3Ctext%20x%3D%22125%22%20y%3D%22170%22%3Eslides.json%3C/text%3E%0A%20%20%20%20%3Ctext%20x%3D%22125%22%20y%3D%22194%22%20font-size%3D%2212%22%20font-weight%3D%22normal%22%20fill%3D%22%239ca3af%22%3ELayouts%20%2B%20Code%20Rules%3C/text%3E%0A%0A%20%20%20%20%3Cpath%20d%3D%22M215%20175%20L295%20175%22%20stroke%3D%22%234fc3f7%22%20stroke-width%3D%223%22%20marker-end%3D%22url%28%23arrow%29%22/%3E%0A%0A%20%20%20%20%3Crect%20x%3D%22305%22%20y%3D%22115%22%20width%3D%22190%22%20height%3D%22120%22%20rx%3D%228%22%20fill%3D%22%231e3a5f%22%20stroke%3D%22%230078d7%22%20stroke-width%3D%222.5%22/%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22165%22%3Emake_html_slideshow.py%3C/text%3E%0A%20%20%20%20%3Ctext%20x%3D%22400%22%20y%3D%22190%22%20font-size%3D%2212%22%20font-weight%3D%22normal%22%20fill%3D%22%23cbd5e1%22%3ECrop%20%E2%80%A2%20WebP%20%E2%80%A2%20Extract%20Code%3C/text%3E%0A%0A%20%20%20%20%3Cpath%20d%3D%22M500%20175%20L580%20175%22%20stroke%3D%22%234fc3f7%22%20stroke-width%3D%223%22%20marker-end%3D%22url%28%23arrow%29%22/%3E%0A%0A%20%20%20%20%3Crect%20x%3D%22590%22%20y%3D%22130%22%20width%3D%22170%22%20height%3D%2290%22%20rx%3D%228%22%20fill%3D%22%2314532d%22%20stroke%3D%22%234ade80%22%20stroke-width%3D%222%22/%3E%0A%20%20%20%20%3Ctext%20x%3D%22675%22%20y%3D%22170%22%3Epresentation.html%3C/text%3E%0A%20%20%20%20%3Ctext%20x%3D%22675%22%20y%3D%22194%22%20font-size%3D%2212%22%20font-weight%3D%22normal%22%20fill%3D%22%23bbf7d0%22%3E100%25%20Portable%20Single%20File%3C/text%3E%0A%20%20%3C/g%3E%0A%3C/svg%3E"], "codeTitle": ["demo_script.py"], "code": ["#region slide:setup\ndef load_lesson(topic: str, level: int = 1) -> dict:\n    \"\"\"Initialize a classroom lesson module.\"\"\"\n    config = {\n        \"topic\": topic.strip().title(),\n        \"level\": max(1, min(5, level)),\n        \"interactive\": True,\n    }\n    print(\"DEBUG: loading config\", config)  # line 9 (excluded in slide)\n    return config\n#endregion\n\ndef run_simulation(steps: int) -> list[int]:\n    results = []\n    for i in range(1, steps + 1):\n        results.append(i * i)\n    return results"]}, {"type": "split", "onRender": "", "zoom": false, "variant": "text | text", "anim": "fade:step:reveal=120", "title": "2. Symbolic 2D Layout DSL", "note": "Press Space or Right Arrow to advance slides, or G to open the grid overview.", "body": ["<h3>Columns &amp; Rows<\/h3><ul><li><code>|<\/code> splits panes horizontally into columns.<\/li><li><code>/<\/code> stacks panes vertically into rows.<\/li><li><code>(...)<\/code> groups nested bento layouts like <code>code | (img / text)<\/code>.<\/li><\/ul>", "<h3>Weights &amp; Auto-Fit<\/h3><ul><li><code>:35<\/code> and <code>:65<\/code> control column widths.<\/li><li><code>::auto<\/code> shrink-wraps short captions to their exact text height.<\/li><\/ul>"], "src": [], "codeTitle": [], "code": []}, {"type": "split", "onRender": "", "zoom": false, "variant": "code:45 | img:55", "anim": "fade:step:reveal=120", "title": "3. Live Source Code Extraction", "note": "Extracted directly from demo_script.py (lines 2-10, excluding debug line 9).", "body": [], "src": ["data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20640%20360%22%20width%3D%22640%22%20height%3D%22360%22%3E%0A%20%20%3Crect%20width%3D%22640%22%20height%3D%22360%22%20rx%3D%2210%22%20fill%3D%22%230d1117%22%20stroke%3D%22%2330363d%22%20stroke-width%3D%222%22/%3E%0A%20%20%3Crect%20width%3D%22640%22%20height%3D%2234%22%20rx%3D%2210%22%20fill%3D%22%23161b22%22/%3E%0A%20%20%3Ccircle%20cx%3D%2222%22%20cy%3D%2217%22%20r%3D%226%22%20fill%3D%22%23ff5f56%22/%3E%0A%20%20%3Ccircle%20cx%3D%2242%22%20cy%3D%2217%22%20r%3D%226%22%20fill%3D%22%23ffbd2e%22/%3E%0A%20%20%3Ccircle%20cx%3D%2262%22%20cy%3D%2217%22%20r%3D%226%22%20fill%3D%22%2327c93f%22/%3E%0A%20%20%3Ctext%20x%3D%22320%22%20y%3D%2222%22%20font-family%3D%22Consolas%2C%20monospace%22%20font-size%3D%2213%22%20fill%3D%22%238b949e%22%20text-anchor%3D%22middle%22%3ETerminal%20Output%3C/text%3E%0A%20%20%3Cg%20font-family%3D%22Consolas%2C%20monospace%22%20font-size%3D%2215%22%20fill%3D%22%23e6edf3%22%3E%0A%20%20%20%20%3Ctext%20x%3D%2224%22%20y%3D%2275%22%20fill%3D%22%2358a6ff%22%3E%24%20python%20demo_script.py%3C/text%3E%0A%20%20%20%20%3Ctext%20x%3D%2224%22%20y%3D%22110%22%20fill%3D%22%233fb950%22%3E%E2%9C%94%20Lesson%20initialized%3A%20%7B%27topic%27%3A%20%27Algorithms%27%2C%20%27level%27%3A%202%7D%3C/text%3E%0A%20%20%20%20%3Ctext%20x%3D%2224%22%20y%3D%22145%22%3ESquares%20%281..5%29%3A%20%5B1%2C%204%2C%209%2C%2016%2C%2025%5D%3C/text%3E%0A%20%20%20%20%3Ctext%20x%3D%2224%22%20y%3D%22190%22%20fill%3D%22%238b949e%22%3EProcess%20finished%20with%20exit%20code%200%3C/text%3E%0A%20%20%3C/g%3E%0A%3C/svg%3E"], "codeTitle": ["demo_script.py"], "code": ["def load_lesson(topic: str, level: int = 1) -> dict:\n    \"\"\"Initialize a classroom lesson module.\"\"\"\n    config = {\n        \"topic\": topic.strip().title(),\n        \"level\": max(1, min(5, level)),\n        \"interactive\": True,\n    }\n    return config"]}, {"type": "split", "onRender": "", "zoom": false, "variant": "text::auto / (code | img)", "anim": "fade:step:reveal=120", "title": "4. Combined Top Banner + Split Content", "note": "", "body": ["<p style='text-align:center;'>Top <code>text::auto<\/code> shrinks tightly around this summary while the bottom row splits 50/50.<\/p>"], "src": ["data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20640%20360%22%20width%3D%22640%22%20height%3D%22360%22%3E%0A%20%20%3Crect%20width%3D%22640%22%20height%3D%22360%22%20rx%3D%2210%22%20fill%3D%22%230d1117%22%20stroke%3D%22%2330363d%22%20stroke-width%3D%222%22/%3E%0A%20%20%3Crect%20width%3D%22640%22%20height%3D%2234%22%20rx%3D%2210%22%20fill%3D%22%23161b22%22/%3E%0A%20%20%3Ccircle%20cx%3D%2222%22%20cy%3D%2217%22%20r%3D%226%22%20fill%3D%22%23ff5f56%22/%3E%0A%20%20%3Ccircle%20cx%3D%2242%22%20cy%3D%2217%22%20r%3D%226%22%20fill%3D%22%23ffbd2e%22/%3E%0A%20%20%3Ccircle%20cx%3D%2262%22%20cy%3D%2217%22%20r%3D%226%22%20fill%3D%22%2327c93f%22/%3E%0A%20%20%3Ctext%20x%3D%22320%22%20y%3D%2222%22%20font-family%3D%22Consolas%2C%20monospace%22%20font-size%3D%2213%22%20fill%3D%22%238b949e%22%20text-anchor%3D%22middle%22%3ETerminal%20Output%3C/text%3E%0A%20%20%3Cg%20font-family%3D%22Consolas%2C%20monospace%22%20font-size%3D%2215%22%20fill%3D%22%23e6edf3%22%3E%0A%20%20%20%20%3Ctext%20x%3D%2224%22%20y%3D%2275%22%20fill%3D%22%2358a6ff%22%3E%24%20python%20demo_script.py%3C/text%3E%0A%20%20%20%20%3Ctext%20x%3D%2224%22%20y%3D%22110%22%20fill%3D%22%233fb950%22%3E%E2%9C%94%20Lesson%20initialized%3A%20%7B%27topic%27%3A%20%27Algorithms%27%2C%20%27level%27%3A%202%7D%3C/text%3E%0A%20%20%20%20%3Ctext%20x%3D%2224%22%20y%3D%22145%22%3ESquares%20%281..5%29%3A%20%5B1%2C%204%2C%209%2C%2016%2C%2025%5D%3C/text%3E%0A%20%20%20%20%3Ctext%20x%3D%2224%22%20y%3D%22190%22%20fill%3D%22%238b949e%22%3EProcess%20finished%20with%20exit%20code%200%3C/text%3E%0A%20%20%3C/g%3E%0A%3C/svg%3E"], "codeTitle": ["demo_script.py (lines 13-17)"], "code": ["def run_simulation(steps: int) -> list[int]:\n    results = []\n    for i in range(1, steps + 1):\n        results.append(i * i)\n    return results"]}];
+	let idx = 0;
+	let notesVisible = true;
+	const imgEl = document.getElementById("slide-img");
+	const textSlideEl = document.getElementById("text-slide");
+	const splitSlideEl = document.getElementById("split-slide");
+	const splitContainerEl = document.getElementById("split-container");
+	const floatNoteEl = document.getElementById("floating-note");
+
+	function splitTopLevel(expr, sep) {
+		const parts = [];
+		let depth = 0, buf = "";
+		for (const ch of expr) {
+			if (ch === "(") depth++;
+			else if (ch === ")") depth = Math.max(0, depth - 1);
+			if (ch === sep && depth === 0) {
+				parts.push(buf.trim());
+				buf = "";
+			} else {
+				buf += ch;
+			}
+		}
+		if (buf.trim()) parts.push(buf.trim());
+		return parts;
+	}
+	
+	function highlightCode(raw) {
+		const esc = raw
+			.replace(/&/g, "&amp;")
+			.replace(/</g, "&lt;")
+			.replace(/>/g, "&gt;");
+
+		const tokenRe = /(\/\/[^\n]*|#[^\n]*|\/\*[\s\S]*?\*\/|"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|\b(function|return|const|let|var|if|else|for|while|switch|case|break|continue|try|catch|finally|throw|new|typeof|instanceof|def|class|import|from|as|with|yield|async|await|pass|raise|except|lambda|in|is|not|and|or|None|True|False|true|false|null|undefined|this|self|do|echo|set)\b|\b(\d+(?:\.\d+)?)\b/g;
+
+		return esc.replace(tokenRe, (match, comOrStr, kw, num) => {
+			if (comOrStr) {
+				const isComment = comOrStr.startsWith("//") || comOrStr.startsWith("#") || comOrStr.startsWith("/*");
+				return `<span class="${isComment ? "tok-com" : "tok-str"}">${comOrStr}</span>`;
+			}
+			if (kw) return `<span class="tok-kw">${kw}</span>`;
+			if (num) return `<span class="tok-num">${num}</span>`;
+			return match;
+		});
+	}
+	
+	// SECTION: buildSplitPanes
+	function buildSplitPanes(s) {
+		splitContainerEl.innerHTML = "";
+		activeSplitResets = [];
+		const rawVariant = s.variant || ((s.code && s.code.length) ? "code|img" : "img");
+
+		const imgQueue = Array.isArray(s.src) ? [...s.src] : (s.src ? [s.src] : []);
+		const textQueue = Array.isArray(s.body) ? [...s.body] : (s.body ? [s.body] : []);
+		const codeQueue = Array.isArray(s.code) ? [...s.code] : (s.code ? [s.code] : []);
+		const titleQueue = Array.isArray(s.codeTitle) ? [...s.codeTitle] : (s.codeTitle ? [s.codeTitle] : []);
+
+		function renderNode(expr) {
+			let clean = expr.trim();
+			let weightFlex = "1 1 0";
+
+			const hasTopOps = splitTopLevel(clean, "|").length > 1 || splitTopLevel(clean, "/").length > 1;
+			if (!hasTopOps) {
+				const wMatch = clean.match(/^(.*?)\s*::?\s*(auto|\d+(?:\.\d+)?)$/i);
+				if (wMatch) {
+					clean = wMatch[1].trim();
+					const wVal = wMatch[2].toLowerCase();
+					weightFlex = (wVal === "auto") ? "0 0 auto" : `${parseFloat(wVal) || 1} 1 0`;
+
+				}
+			}
+
+			if (clean.startsWith("(") && clean.endsWith(")")) {
+				clean = clean.slice(1, -1).trim();
+			}
+
+			const cols = splitTopLevel(clean, "|");
+			if (cols.length > 1) {
+				const wrap = document.createElement("div");
+				wrap.className = "split-group-row";
+				wrap.style.flex = weightFlex;
+				cols.forEach(c => wrap.appendChild(renderNode(c)));
+				return wrap;
+			}
+
+			const rows = splitTopLevel(clean, "/");
+			if (rows.length > 1) {
+				const wrap = document.createElement("div");
+				wrap.className = "split-group-col";
+				wrap.style.flex = weightFlex;
+				rows.forEach(r => wrap.appendChild(renderNode(r)));
+				return wrap;
+			}
+
+			const kind = clean.toLowerCase();
+			const pane = document.createElement("div");
+			pane.className = "split-pane";
+			pane.style.flex = weightFlex;
+
+			if (kind === "img" || kind === "image") {
+				pane.classList.add("split-pane-img");
+				const imgSrc = imgQueue.shift();
+				if (imgSrc) {
+					const im = document.createElement("img");
+					im.src = imgSrc;
+					im.alt = s.title || "Slide image";
+					if (s.zoom) {
+						const zoomWrap = document.createElement("div");
+						zoomWrap.className = "split-zoom-target";
+						zoomWrap.appendChild(im);
+						pane.appendChild(zoomWrap);
+						attachZoomPan(pane, zoomWrap);
+					} else {
+						pane.appendChild(im);
+					}
+				}
+			} else if (kind === "code") {
+				const snippet = codeQueue.shift() || "";
+				const cTitle = titleQueue.shift() || "Code";
+
+				const bar = document.createElement("div");
+				bar.className = "split-code-bar";
+				const titleSpan = document.createElement("span");
+				titleSpan.textContent = cTitle;
+				const copyBtn = document.createElement("button");
+				copyBtn.className = "split-copy-btn";
+				copyBtn.textContent = "Copy";
+				copyBtn.onclick = () => {
+					navigator.clipboard.writeText(snippet).then(() => {
+						copyBtn.textContent = "Copied!";
+						setTimeout(() => { copyBtn.textContent = "Copy"; }, 1500);
+					});
+				};
+				bar.appendChild(titleSpan);
+				bar.appendChild(copyBtn);
+
+				const pre = document.createElement("pre");
+				pre.className = "split-code-pre";
+				const codeEl = document.createElement("code");
+				codeEl.innerHTML = highlightCode(snippet);
+				pre.appendChild(codeEl);
+
+				pane.appendChild(bar);
+				pane.appendChild(pre);
+			} else if (kind === "text" || kind === "mermaid") {
+				pane.classList.add("split-pane-text");
+				const contentHtml = textQueue.shift() || "";
+				if (s.zoom) {
+					const zoomWrap = document.createElement("div");
+					zoomWrap.className = "split-zoom-target";
+					zoomWrap.innerHTML = contentHtml;
+					pane.appendChild(zoomWrap);
+					attachZoomPan(pane, zoomWrap);
+				} else {
+					pane.innerHTML = contentHtml;
+				}
+			}
+
+			return pane;
+		}
+
+		splitContainerEl.appendChild(renderNode(rawVariant));
+	}
+	
+	function render() {
+		resetZoom();
+		if (!slides.length) return;
+		const s = slides[idx];
+		document.body.style.background = s.background;
+		imgEl.style.display = "none";
+		textSlideEl.style.display = "none";
+		splitSlideEl.style.display = "none";
+		floatNoteEl.style.display = "none";
+		if (s.type === "split" || s.variant) {
+			splitSlideEl.style.display = "flex";
+			document.getElementById("split-slide-title").innerHTML = s.title || "";
+			const subEl = document.getElementById("split-subtitle");
+			subEl.innerHTML = s.note || "";
+			subEl.style.display = (notesVisible && s.note) ? "block" : "none";
+			buildSplitPanes(s);
+			applySlideAnimation(s, splitSlideEl);
+		} else if (s.type === "text" || !s.src) {
+			zoomEnabled = !!s.zoom;
+			textSlideEl.className = zoomEnabled ? "zoomable" : "";
+			textSlideEl.style.display = "flex";
+			document.getElementById("text-slide-title").innerHTML = s.title || "";
+			slideBodyEl.innerHTML = s.note || "";
+			applySlideAnimation(s, textSlideEl);
+		} else {
+			imgEl.style.display = "block";
+			imgEl.src = s.src;
+			applySlideAnimation(s, imgEl);
+			if (notesVisible && (s.note || s.title)) {
+				document.getElementById("floating-note-title").textContent = s.title || "";
+				document.getElementById("floating-note-title").style.display = s.title ? "block" : "none";
+				document.getElementById("floating-note-body").textContent = s.note || "";
+				floatNoteEl.style.display = "block";
+			}
+		}
+		document.getElementById("caption").textContent = s.title || s.name || "";
+		document.getElementById("counter").textContent = (idx + 1) + " / " + slides.length;
+		if (s.onRender) {
+			requestAnimationFrame(() => {
+				try {
+					const activeContainer = (s.type === "split" || s.variant) ? splitContainerEl : slideBodyEl;
+					new Function("container", "slide", s.onRender)(activeContainer, s);
+				} catch (err) {
+					console.error("onRender error:", err);
+				}
+			});
+		}
+
+	}
+	
+	function next() {
+		if (stepTotal > 0 && stepRevealed < stepTotal) {
+			const s = slides[idx];
+			const effect = (s.anim || "fade").split(":")[0].trim();
+			const cls = ["fade", "slide-up", "slide-left", "zoom-in"].includes(effect) ? `anim-${effect}` : "anim-fade";
+			const panes = splitContainerEl.querySelectorAll(".split-pane");
+			const target = panes[stepRevealed];
+			if (target) {
+				target.classList.remove("pane-step-hidden");
+				target.classList.add(cls);
+			}
+			stepRevealed++;
+			return;
+		}
+		idx = (idx + 1) % slides.length;
+		render();
+	}
+
+
+	function prev() { idx = (idx - 1 + slides.length) % slides.length; render(); }
+
+	function toggleNote() {
+		notesVisible = !notesVisible;
+		document.getElementById("note-btn").className = notesVisible ? "active" : "";
+		render();
+	}
+
+	function toggleFull() {
+		if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+		else document.exitFullscreen();
+	}
+
+	(function makeDraggable(el) {
+		let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+		el.addEventListener("mousedown", e => {
+			dragging = true;
+			const rect = el.getBoundingClientRect();
+			el.style.right = "auto";
+			el.style.bottom = "auto";
+			el.style.left = rect.left + "px";
+			el.style.top = rect.top + "px";
+			startX = e.clientX;
+			startY = e.clientY;
+			origLeft = rect.left;
+			origTop = rect.top;
+		});
+		window.addEventListener("mousemove", e => {
+			if (!dragging) return;
+			el.style.left = (origLeft + (e.clientX - startX)) + "px";
+			el.style.top = (origTop + (e.clientY - startY)) + "px";
+		});
+		window.addEventListener("mouseup", () => { dragging = false; });
+	})(floatNoteEl);
+
+	document.addEventListener("keydown", e => {
+		if (e.key === "Escape") {
+			if (lightboxEl.open) { lightboxEl.close(); return; }
+			if (gridOpen) { toggleGrid(false); return; }
+			if (zoomEnabled) resetZoom();
+			activeSplitResets.forEach(fn => fn());
+			return;
+		}
+		if (lightboxEl.open) return;
+		if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") next();
+		else if (e.key === "ArrowLeft" || e.key === "PageUp") prev();
+		else if (e.key === "0") {
+			if (zoomEnabled) resetZoom();
+			activeSplitResets.forEach(fn => fn());
+		}
+		else if (e.key.toLowerCase() === "n") toggleNote();
+		else if (e.key.toLowerCase() === "f") toggleFull();
+		else if (e.key.toLowerCase() === "g" && enableGrid) toggleGrid();
+	});
+
+	render();
+	// SECTION: AUDIO BEGIN
+	class JsonSynth {
+		constructor(ctx, destination) {
+			this.ctx = ctx;
+			this.dest = destination || ctx.destination;
+			this.isPlaying = false;
+			this.timers = [];
+			this.activeNodes = new Set();
+		}
+
+		// Convert "C#4", "Bb3", or "440" -> frequency in Hz (null for rests)
+		static parseFreq(token) {
+			if (token === null || token === undefined) return null;
+			if (typeof token === 'number') return token > 0 ? token : null;
+
+			const str = String(token).trim();
+			if (!str || str === '-' || str === '0') return null;
+
+			// Raw numeric Hz string (e.g. "440" or "65.41")
+			if (/^\d+(\.\d+)?$/.test(str)) {
+				const hz = parseFloat(str);
+				return hz > 0 ? hz : null;
+			}
+
+			// Scientific pitch notation: C4, F#3, Bb5
+			const m = str.match(/^([A-Ga-g])([#b]?)(-?\d+)$/);
+			if (!m) return null;
+
+			const semitones = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 };
+			let note = semitones[m[1].toLowerCase()];
+			if (m[2] === '#') note += 1;
+			if (m[2] === 'b') note -= 1;
+
+			const octave = parseInt(m[3], 10);
+			const midi = (octave + 1) * 12 + note; // C4 = 60, A4 = 69
+			return 440 * Math.pow(2, (midi - 69) / 12);
+		}
+
+		// Parse "C4:8." or ["C4", "E4", "G4"] -> { freqs: number[], beats: number }
+		static parseStep(step) {
+			const parseDuration = (durStr) => {
+				if (!durStr) return 1; // Default: 1 beat (quarter note)
+				const dotted = durStr.endsWith('.');
+				const denom = parseFloat(dotted ? durStr.slice(0, -1) : durStr) || 4;
+				const beats = 4 / denom;
+				return dotted ? beats * 1.5 : beats;
+			};
+
+			if (Array.isArray(step)) {
+				let beats = 1;
+				const freqs = [];
+				for (const item of step) {
+					const [pitchPart, durPart] = String(item).split(':');
+					if (durPart) beats = parseDuration(durPart);
+					const hz = JsonSynth.parseFreq(pitchPart);
+					if (hz) freqs.push(hz);
+				}
+				return { freqs, beats };
+			}
+
+			const [pitchPart, durPart] = String(step).split(':');
+			const hz = JsonSynth.parseFreq(pitchPart);
+			return {
+				freqs: hz ? [hz] : [],
+				beats: parseDuration(durPart)
+			};
+		}
+
+		// Normalize track notes string or array into scheduled events
+		static compileTrack(track, bpm) {
+			const secPerBeat = 60 / (bpm || 120);
+			const rawTokens = Array.isArray(track.notes)
+				? track.notes
+				: String(track.notes || '')
+						.replace(/\|/g, ' ')
+						.trim()
+						.split(/\s+/)
+						.filter(Boolean);
+
+			let cursor = 0;
+			const events = [];
+			for (const tok of rawTokens) {
+				const { freqs, beats } = JsonSynth.parseStep(tok);
+				const duration = beats * secPerBeat;
+				if (freqs.length) {
+					events.push({ time: cursor, duration, freqs });
+				}
+				cursor += duration;
+			}
+			return { events, totalDuration: cursor };
+		}
+
+		play(song) {
+			this.stop();
+			if (this.ctx.state === 'suspended') this.ctx.resume();
+			this.isPlaying = true;
+
+			const bpm = song.bpm || 120;
+			const loop = song.loop !== false;
+			const tracks = (song.tracks || []).map(t => ({
+				cfg: t,
+				...JsonSynth.compileTrack(t, bpm)
+			}));
+
+			const loopDuration = Math.max(0.1, ...tracks.map(t => t.totalDuration));
+
+			const scheduleIteration = (startTime) => {
+				if (!this.isPlaying) return;
+
+				for (const { cfg, events } of tracks) {
+					const wave = cfg.wave || 'triangle';
+					const peakGain = cfg.gain ?? 0.25;
+					const attack = cfg.attack ?? 0.015;
+					const release = cfg.release ?? 0.08;
+
+					for (const ev of events) {
+						const noteStart = startTime + ev.time;
+						const noteEnd = noteStart + Math.max(0.03, ev.duration * 0.92);
+						const perVoiceGain = peakGain / Math.sqrt(ev.freqs.length);
+
+						for (const hz of ev.freqs) {
+							const osc = this.ctx.createOscillator();
+							const env = this.ctx.createGain();
+
+							osc.type = wave;
+							osc.frequency.setValueAtTime(hz, noteStart);
+
+							// Smooth attack & release to eliminate Web Audio clicks
+							env.gain.setValueAtTime(0.0001, noteStart);
+							env.gain.exponentialRampToValueAtTime(perVoiceGain, noteStart + attack);
+							env.gain.setValueAtTime(perVoiceGain, Math.max(noteStart + attack, noteEnd - release));
+							env.gain.exponentialRampToValueAtTime(0.0001, noteEnd);
+
+							osc.connect(env);
+							env.connect(this.dest);
+
+							osc.start(noteStart);
+							osc.stop(noteEnd + 0.01);
+
+							this.activeNodes.add(osc);
+							osc.onended = () => this.activeNodes.delete(osc);
+						}
+					}
+				}
+
+				if (loop) {
+					const nextStart = startTime + loopDuration;
+					const waitMs = Math.max(10, (nextStart - this.ctx.currentTime - 0.1) * 1000);
+					const id = setTimeout(() => scheduleIteration(nextStart), waitMs);
+					this.timers.push(id);
+				}
+			};
+
+			scheduleIteration(this.ctx.currentTime + 0.05);
+		}
+
+		stop() {
+			this.isPlaying = false;
+			this.timers.forEach(clearTimeout);
+			this.timers = [];
+			for (const osc of this.activeNodes) {
+				try { osc.stop(); } catch (_) {}
+			}
+			this.activeNodes.clear();
+		}
+	}
+	
+	const audioSrc = "synth";
+	const btnAudio = document.getElementById("btn-audio");
+	const vizCanvas = document.getElementById("audio-viz");
+	const vizCtx = vizCanvas ? vizCanvas.getContext("2d") : null;
+
+	let audioCtx = null, analyser = null, audioEl = null, micStream = null, vizRaf = null, audioActive = false;
+	let synthTimer = null;
+
+	function stopAudioViz() {
+		audioActive = false;
+		if (vizRaf) cancelAnimationFrame(vizRaf);
+		if (audioEl) { audioEl.pause(); audioEl = null; }
+		if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+		if (audioCtx) { audioCtx.close(); audioCtx = null; }
+		if (vizCanvas) vizCanvas.style.display = "none";
+		if (btnAudio) btnAudio.textContent = "🎵";
+		["#split-slide", "#text-slide", "#slide"].forEach(sel => {
+			const el = document.querySelector(sel);
+			if (el) el.style.transform = "";
+		});
+		if (synthTimer) { clearInterval(synthTimer); synthTimer = null; }
+		if (jsonSynth) {
+			jsonSynth.stop();
+			jsonSynth = null;
+		}
+	}
+	
+	function playRTTTL(rtttl, ctx, dest, loop = true) {
+	const [name, header, body] = rtttl.split(':');
+	const cfg = Object.fromEntries(header.split(',').map(p => p.trim().split('=')));
+	const defDur = +cfg.d || 4, defOct = +cfg.o || 6, bpm = +cfg.b || 63;
+	const notes = { c:0, 'c#':1, d:2, 'd#':3, e:4, f:5, 'f#':6, g:7, 'g#':8, a:9, 'a#':10, b:11 };
+	let active = true, timer = null, oscs = new Set();
+
+	const run = () => {
+		if (!active) return;
+		let t = ctx.currentTime + 0.05;
+		for (const tok of body.split(',')) {
+			const m = tok.trim().match(/^(\d+)?([a-hp]#?)(\.?)+(\d+)?$/i);
+			if (!m) continue;
+			const dur = (240 / bpm) / (+m[1] || defDur) * (tok.includes('.') ? 1.5 : 1);
+			const pitch = m[2].toLowerCase();
+			if (pitch !== 'p') {
+				const oct = (+m[4] || defOct) - 1;
+				const hz = 440 * Math.pow(2, ((oct * 12 + notes[pitch]) - 69) / 12);
+				const osc = ctx.createOscillator(), g = ctx.createGain();
+				osc.type = 'triangle';
+				osc.frequency.setValueAtTime(hz, t);
+				g.gain.setValueAtTime(0.25, t);
+				g.gain.exponentialRampToValueAtTime(0.001, t + dur * 0.92);
+				osc.connect(g); g.connect(dest);
+				osc.start(t); osc.stop(t + dur);
+				oscs.add(osc); osc.onended = () => oscs.delete(osc);
+			}
+			t += dur;
+		}
+		if (loop) timer = setTimeout(run, Math.max(10, (t - ctx.currentTime - 0.1) * 1000));
+	};
+	run();
+	return { stop: () => { active = false; clearTimeout(timer); oscs.forEach(o => { try { o.stop(); } catch {} }); } };
+}
+
+	let jsonSynth = null; // Declare right alongside audioCtx, audioEl, synthTimer
+
+	async function startAudioViz() {
+		try {
+			audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+			analyser = audioCtx.createAnalyser();
+			analyser.fftSize = 128;
+			analyser.smoothingTimeConstant = 0.78;
+
+			if (audioSrc === "synth") {
+				const bassNotes = [65.41, 65.41, 82.41, 98.00];
+				const arpNotes = [261.63, 329.63, 392.00, 523.25];
+				let step = 0;
+
+				const playStep = () => {
+					if (!audioCtx || !audioActive) return;
+					const now = audioCtx.currentTime;
+
+					if (step % 2 === 0) {
+						const bOsc = audioCtx.createOscillator();
+						const bGain = audioCtx.createGain();
+						bOsc.type = "triangle";
+						bOsc.frequency.setValueAtTime(bassNotes[(step / 2) % bassNotes.length], now);
+						bGain.gain.setValueAtTime(0.45, now);
+						bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+						bOsc.connect(bGain);
+						bGain.connect(analyser);
+						bOsc.start(now);
+						bOsc.stop(now + 0.45);
+					}
+
+					const aOsc = audioCtx.createOscillator();
+					const aGain = audioCtx.createGain();
+					aOsc.type = "sine";
+					aOsc.frequency.setValueAtTime(arpNotes[step % arpNotes.length], now);
+					aGain.gain.setValueAtTime(0.14, now);
+					aGain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+					aOsc.connect(aGain);
+					aGain.connect(analyser);
+					aOsc.start(now);
+					aOsc.stop(now + 0.22);
+
+					step++;
+				};
+
+				analyser.connect(audioCtx.destination);
+				playStep();
+				synthTimer = setInterval(playStep, 250);
+			} else if (audioSrc !== null && typeof audioSrc === "object") {
+				// 2. JSON object synth
+				jsonSynth = new JsonSynth(audioCtx, analyser);
+				analyser.connect(audioCtx.destination);
+				jsonSynth.play(audioSrc);
+			} else if (typeof audioSrc === "string" && audioSrc.includes(":") && !/^(data:|https?:|file:|blob:)/i.test(audioSrc)) {
+				// 3. RTTTL string (must come BEFORE the generic <audio> branch!)
+				jsonSynth = playRTTTL(audioSrc, audioCtx, analyser);
+				analyser.connect(audioCtx.destination);
+			} else if (typeof audioSrc === "string" && audioSrc) {
+				// 4. Audio file path, http URL, or data:audio/... URI
+				audioEl = new Audio(audioSrc);
+				audioEl.loop = true;
+				const srcNode = audioCtx.createMediaElementSource(audioEl);
+				srcNode.connect(analyser);
+				analyser.connect(audioCtx.destination);
+				await audioEl.play();
+			} else {
+				micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+				const srcNode = audioCtx.createMediaStreamSource(micStream);
+				srcNode.connect(analyser);
+			}
+
+
+			audioActive = true;
+			if (vizCanvas) vizCanvas.style.display = "block";
+			if (btnAudio) btnAudio.textContent = "⏹";
+
+			const bins = new Uint8Array(analyser.frequencyBinCount);
+			const loop = () => {
+				if (!audioActive) return;
+				analyser.getByteFrequencyData(bins);
+
+				// 1. Bass energy (lowest 6 bins) drives vertical slide jump
+				let bassSum = 0;
+				for (let i = 0; i < 6; i++) bassSum += bins[i];
+				const bassNorm = (bassSum / 6) / 255; // 0..1
+				const jumpPx = Math.pow(bassNorm, 1.6) * -18; // up to -18px upward bounce
+
+				const activeCard = ["#split-slide", "#text-slide", "#slide"]
+					.map(sel => document.querySelector(sel))
+					.find(el => el && getComputedStyle(el).display !== "none");
+				if (activeCard) {
+					activeCard.style.transform = `translateY(${jumpPx.toFixed(1)}px)`;
+				}
+
+				// 2. Draw 24 frequency bars on the bottom bar canvas
+				if (vizCtx) {
+					const W = vizCanvas.width, H = vizCanvas.height;
+					vizCtx.clearRect(0, 0, W, H);
+					const barCount = 24;
+					const barW = (W / barCount) - 1.5;
+					for (let i = 0; i < barCount; i++) {
+						const val = bins[i] / 255;
+						const barH = Math.max(2, val * (H - 4));
+						vizCtx.fillStyle = `hsl(${200 + i * 3}, 85%, ${50 + val * 25}%)`;
+						vizCtx.fillRect(i * (barW + 1.5), H - barH - 2, barW, barH);
+					}
+				}
+
+				vizRaf = requestAnimationFrame(loop);
+			};
+			loop();
+		} catch (err) {
+			console.error("Audio visualizer error:", err);
+			stopAudioViz();
+		}
+	}
+
+	if (btnAudio) {
+		btnAudio.onclick = () => audioActive ? stopAudioViz() : startAudioViz();
+	}
+	// SECTION: AUDIO END
+
+</script>
+<div class="particles"></div><div class="sq-back" aria-hidden="true">
+  <svg viewBox="0 0 140 140" width="110" height="110">
+	<!-- Tail (wags gently) -->
+	<g id="sq-tail">
+      <path d="M42 112 C8 95, 8 42, 46 36 C62 34, 66 54, 52 66 C66 66, 70 90, 54 105 Z" fill="#b45309"/>
+      <path d="M38 104 C18 88, 18 54, 44 48 C54 47, 56 60, 46 68 C55 69, 57 86, 46 98 Z" fill="#d97706"/>
+	</g>
+
+	<!-- Waving Left Arm (pivots at shoulder) -->
+	<g id="sq-wave-arm">
+      <path d="M84 82 C98 72, 112 58, 116 46 C119 39, 110 35, 105 42 C99 52, 88 64, 78 72 Z" fill="#c2410c"/>
+      <!-- Little fingers/paw pad -->
+      <circle cx="112" cy="42" r="5.5" fill="#9a3412"/>
+	</g>
+
+	<!-- Torso & Belly -->
+	<ellipse cx="72" cy="96" rx="22" ry="26" fill="#c2410c"/>
+	<ellipse cx="76" cy="99" rx="13" ry="18" fill="#fed7aa"/>
+
+	<!-- Head & Happy Expression -->
+	<circle cx="74" cy="64" r="19" fill="#c2410c"/>
+	<ellipse cx="60" cy="48" rx="5" ry="9" transform="rotate(-15 60 48)" fill="#9a3412"/>
+	<!-- Happy curved eye -->
+	<path d="M78 60 Q82 55 86 60" stroke="#111" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+	<circle cx="92" cy="66" r="2.6" fill="#451a03"/>
+	<!-- Smile -->
+	<path d="M84 71 Q88 75 91 71" stroke="#451a03" stroke-width="2" stroke-linecap="round" fill="none"/>
+
+	<!-- Santa Hat -->
+	<path d="M57 51 C59 27, 85 23, 96 40 L87 51 Z" fill="#dc2626"/>
+	<path d="M94 36 C103 40, 105 51, 99 58" stroke="#dc2626" stroke-width="7.5" stroke-linecap="round" fill="none"/>
+	<rect x="54" y="47" width="38" height="7.5" rx="3.75" transform="rotate(6 73 50)" fill="#f8fafc"/>
+	<circle cx="99" cy="59" r="5.5" fill="#f8fafc"/>
+  </svg>
+</div>
+
+<!-- LAYER 2: Gripping Paw (z-index: 3, sits ON TOP of the stage edge) -->
+<div class="sq-front" aria-hidden="true">
+  <svg viewBox="0 0 140 140" width="110" height="110">
+	<!-- Paw wrapping over the stage corner -->
+	<ellipse cx="88" cy="92" rx="8.5" ry="5.5" transform="rotate(-22 88 92)" fill="#9a3412"/>
+	<circle cx="93" cy="89" r="2.2" fill="#7c2d12"/>
+	<circle cx="95" cy="92" r="2.2" fill="#7c2d12"/>
+	<circle cx="93" cy="95" r="2.2" fill="#7c2d12"/>
+  </svg>
+</div>
+<style>
+	.particles { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 9999; }
+	.particles span {
+		position: absolute; top: -15%; color: #fff; line-height: 1.8;
+		text-shadow: 0 0 8px rgba(255, 255, 255, 0.7);
+		animation: fall linear infinite;
+	}
+	.particles span i { display: block; font-style: normal; transform: translateX(12px) scale(0.75); opacity: 0.65; }
+	@keyframes fall {
+		0%   { transform: translateY(0) translateX(0) rotate(0deg); }
+		50%  { transform: translateY(58vh) translateX(30px) rotate(180deg); }
+		100% { transform: translateY(120vh) translateX(-20px) rotate(360deg); }
+	}
+	.sq-back, .sq-front {
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 110px;
+	height: 110px;
+	pointer-events: none;
+	transform-origin: bottom right;
+	animation: sq-peek 10s ease-in-out infinite;
+  }
+
+  .sq-back  { z-index: 1; } /* Behind stage (z-index: 2) */
+  .sq-front { z-index: 3; } /* In front of stage edge */
+
+  #sq-wave-arm {
+	transform-box: fill-box;
+	transform-origin: 15% 85%; /* Shoulder joint */
+	animation: sq-wave 0.45s ease-in-out infinite alternate;
+  }
+
+  #sq-tail {
+	transform-box: fill-box;
+	transform-origin: 80% 90%; /* Base of tail */
+	animation: sq-tail-wag 1.4s ease-in-out infinite alternate;
+  }
+
+  @keyframes sq-wave {
+	from { transform: rotate(-14deg); }
+	to   { transform: rotate(22deg); }
+  }
+
+  @keyframes sq-tail-wag {
+	from { transform: rotate(-5deg); }
+	to   { transform: rotate(6deg); }
+  }
+
+  @keyframes sq-peek {
+	0%, 50%, 100% {
+      transform: translate(-36px, -42px) rotate(-18deg);
+      opacity: 1;
+	}
+	60%, 92% {
+      transform: translate(22px, 22px) rotate(-32deg);
+      opacity: 0;
+	}
+  }
+
+
+</style>
+<script>
+	const flakes = ['❄\uFE0E', '❅', '❆'];
+	document.querySelector('.particles').innerHTML = Array.from({ length: 30 }, () => {
+		const g = flakes[Math.floor(Math.random() * flakes.length)];
+		const left = (Math.random() * 100).toFixed(1);
+		const size = (12 + Math.random() * 16).toFixed(0);
+		const dur = (7 + Math.random() * 10).toFixed(1);
+		const delay = (-Math.random() * 15).toFixed(1);
+		const opacity = (0.4 + Math.random() * 0.6).toFixed(2);
+		return `<span style="left:${left}%;font-size:${size}px;opacity:${opacity};animation-duration:${dur}s;animation-delay:${delay}s">${g}<i>${g}</i></span>`;
+	}).join('');
+	const sqParts = document.querySelectorAll('.sq-back, .sq-front');
+	const pinSquirrel = () => {
+		if (!sqParts.length) return;
+		const host = ['#split-slide', '#text-slide', '#slide', '#stage']
+			.map(sel => document.querySelector(sel))
+			.find(el => el && getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().width > 200);
+		if (host) {
+			if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+			host.style.zIndex = '2';
+			const r = host.getBoundingClientRect();
+			sqParts.forEach(el => {
+				el.style.left = `${r.left-20}px`;
+				el.style.top = `${r.top-20}px`;
+			});
+		}
+	};
+
+	pinSquirrel();
+	window.addEventListener('resize', pinSquirrel);
+	new MutationObserver(pinSquirrel).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
+
+
+</script>
+</body>
+</html>
