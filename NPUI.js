@@ -356,9 +356,14 @@
 		if (!document.getElementById("npui-default-css")) {
 			var styleEl = document.createElement("style");
 			styleEl.id = "npui-default-css";
-			styleEl.textContent = DEFAULT_CSS + (cfg.css || "");
+			var hostCss = cfg.container
+				? ""
+				: "html, body { height: 100%; margin: 0; padding: 0; overflow: hidden; } " +
+				  "body { padding: 6px; box-sizing: border-box; display: flex; flex-direction: column; } ";
+			styleEl.textContent = hostCss + DEFAULT_CSS + (cfg.css || "");
 			document.head.appendChild(styleEl);
 		}
+
 		if (cfg.container) {
 			this._node = (typeof cfg.container === "string")
 				? document.getElementById(cfg.container)
