@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Josip Drazin — Zero-Dependency Developer Tools & UI</title>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8; --border: #334155; }
+    * { box-sizing: border-box; }
+    body.site-body {
+      margin: 0; padding: 0; display: block; overflow: auto; height: auto;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5;
+    }
+    .container { max-width: 1040px; margin: 0 auto; padding: 32px 20px 60px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 1px solid var(--border); padding-bottom: 24px; margin-bottom: 32px; }
+    h1 { margin: 0 0 6px; font-size: 28px; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 15px; }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn { display: inline-block; padding: 8px 14px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: 600; border: 1px solid var(--border); color: var(--text); background: var(--card); }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-donate { background: #0284c7; border-color: #0284c7; color: #fff; }
+    .btn-donate:hover { background: #0369a1; color: #fff; }
+    h2 { font-size: 19px; margin: 32px 0 14px; color: #e2e8f0; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; }
+    .card h3 { margin: 0 0 8px; font-size: 17px; color: var(--accent); }
+    .card p { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+    .tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #0f172a; color: var(--muted); border: 1px solid var(--border); margin-right: 4px; }
+    .demo-wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-top: 12px; }
+    .demo-box { background: #f5f5f5; color: #111; border-radius: 8px; padding: 10px; border: 1px solid var(--border); }
+    .demo-title { font-size: 13px; font-weight: 700; margin: 0 0 8px; color: #1e293b; }
+    .npui-mount { height: 280px; display: flex; flex-direction: column; }
+    footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--border); text-align: center; color: var(--muted); font-size: 13px; }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body class="site-body">
+  <div class="container">
+    <header>
+      <div>
+        <h1>Josip Drazin</h1>
+        <p class="subtitle">Zero-dependency UI tools, browser sidebar extensions &amp; Notepad++ utilities.</p>
+      </div>
+      <div class="btn-row">
+        <a class="btn" href="https://github.com" target="_blank">GitHub Profile</a>
+        <a class="btn btn-donate" href="https://revolut.me" target="_blank">&#9829; Support via Revolut</a>
+      </div>
+    </header>
+
+    <h2>Featured Projects</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <h3>NPUI &amp; Browser DevTools</h3>
+          <p>Zero-dependency JS UI library (<code>GridView</code>, <code>TreeView</code>, declarative <code>Layout()</code> DSL) powering Firefox &amp; Chrome sidebar tools for code outlining and JSON inspection.</p>
+        </div>
+        <div>
+          <span class="tag">JavaScript</span><span class="tag">WebExtensions</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <h3>jn-npp-ui</h3>
+          <p>Lightweight UI framework and productivity plugins for Notepad++ (jN), featuring dockable panels, comment bookmarks, code block selection, and SketchPad.</p>
+        </div>
+        <div>
+          <span class="tag">Notepad++</span><span class="tag">jN Plugin</span>
+          <a class="btn" style="float:right;padding:3px 10px;" href="https://github.com" target="_blank">Repo &rarr;</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <h3>html-slideshow-builder</h3>
+          <p>Self-contained HTML slideshow and presentation generator built for fast, offline-ready web decks without heavy frameworks.</p>
+        </div>
+        <div>
+          <span class="tag">HTML/JS</span><span class="tag">Slides</span>
+          <a class="btn" style="float:right;padding:3px 10px;" href="https://github.com" target="_blank">Repo &rarr;</a>
+        </div>
+      </div>
+    </div>
+
+    <h2>Live Interactive NPUI Demo</h2>
+    <p class="subtitle">Running directly in your browser with zero build tools or external frameworks.</p>
+    <div class="demo-wrap">
+      <div class="demo-box">
+        <div class="demo-title">1. NPUI Code Outliner (Filterable GridView)</div>
+        <div id="demo-outliner" class="npui-mount"></div>
+      </div>
+      <div class="demo-box">
+        <div class="demo-title">2. NPUI JSON Inspector (Live Search TreeView)</div>
+        <div id="demo-json" class="npui-mount"></div>
+      </div>
+    </div>
+
+    <footer>
+      Built with <strong>NPUI.js</strong> &bull;
+      <a href="https://github.com" target="_blank">GitHub</a> &bull;
+      <a href="https://revolut.me" target="_blank">Donate via Revolut</a>
+    </footer>
+  </div>
+
+  <script src="NPUI.js"></script>
+  <script src="NPLangs.js"></script>
+  <script>
+    (function() {
+      // Demo 1: Code Outliner
+      var outlinerPanel = new NPUI.DockPanel({
+        container: "demo-outliner",
+        donateUrl: "https://revolut.me"
+      });
+      outlinerPanel.Layout(
+        "search@NPUI.TextBox / grid@NPUI.GridView",
+        {
+          search: {
+            placeholder: "Filter sample symbols...",
+            onkeyup: function() { outlinerPanel.grid._applyFilter(); }
+          },
+          grid: {
+            columns: [
+              { label: "Line", key: "displayLine", sortKey: "line" },
+              { label: "Description", key: "desc" },
+              { label: "Tag", key: "tag" }
+            ]
+          }
+        }
+      );
+      outlinerPanel.grid._filterBox = outlinerPanel.search;
+      outlinerPanel.grid.setData([
+        { line: 0, displayLine: "1", desc: "Pinned entry point", tag: "PIN", isCustom: true },
+        { line: 14, displayLine: "15", desc: "initOutliner", tag: "FUNCTION" },
+        { line: 42, displayLine: "43", desc: "Add multi-line Python support", tag: "TODO" },
+        { line: 88, displayLine: "89", desc: "TreeView", tag: "CLASS" }
+      ]);
+      outlinerPanel.statusBar.setText("4 symbols loaded");
+
+      // Demo 2: JSON Inspector
+      var jsonPanel = new NPUI.DockPanel({
+        container: "demo-json",
+        donateUrl: "https://revolut.me"
+      });
+      jsonPanel.Layout(
+        "filter@NPUI.TextBox / tree@NPUI.TreeView",
+        {
+          filter: {
+            placeholder: "Search keys or values...",
+            onkeyup: function() { jsonPanel.tree.filter(jsonPanel.filter.getValue()); }
+          },
+          tree: {
+            height: "100%",
+            expandDepth: 2,
+            onSelect: function(node) {
+              jsonPanel.statusBar.setText("Selected: " + node.path);
+            }
+          }
+        }
+      );
+      jsonPanel.tree.setData({
+        framework: "NPUI",
+        version: "1.0.0",
+        dependencies: 0,
+        extensions: [
+          { name: "NPUI Code Outliner", browsers: ["Firefox", "Chrome"] },
+          { name: "NPUI JSON Inspector", browsers: ["Firefox", "Chrome"] }
+        ]
+      }, "project");
+      jsonPanel.statusBar.setText("Click any node to inspect JSONPath");
+    })();
+  </script>
+</body>
+</html>
