@@ -7,8 +7,11 @@
   <style>
     :root { --bg: #0f172a; --card: #1e293b; --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8; --border: #334155; }
     * { box-sizing: border-box; }
-    body.site-body {
-      margin: 0; padding: 0; display: block; overflow: auto; height: auto;
+    html, body.site-body {
+      margin: 0; padding: 0;
+      display: block !important;
+      overflow: auto !important;
+      height: auto !important;
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       background: var(--bg); color: var(--text); line-height: 1.5;
     }
