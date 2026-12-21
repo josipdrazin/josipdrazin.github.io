@@ -1133,7 +1133,7 @@
 
 		var toggle = doc.createElement("span");
 		toggle.className = "ui-tree-toggle";
-		toggle.textContent = hasChildren ? (startExpanded ? "▼" : "▸") : " ";
+		toggle.textContent = hasChildren ? (startExpanded ? "▼" : "▶") : " ";
 		row.appendChild(toggle);
 
 		var keySpan = doc.createElement("span");
@@ -1194,7 +1194,7 @@
 					toggle.textContent = "▼";
 				} else {
 					var hidden = childBox.classList.toggle("ui-hidden");
-					toggle.textContent = hidden ? "▸" : "▼";
+					toggle.textContent = hidden ? "▶" : "▼";
 				}
 			}
 
