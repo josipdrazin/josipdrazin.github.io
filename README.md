@@ -6,8 +6,8 @@ This repository includes two developer sidebar extensions built on top of `NPUI`
 * **NPUI Code Outliner** — Filterable symbol outline, comment bookmark scanner, and persistent line pinner for GitHub, GitLab, raw files, and web editors.
 * **NPUI JSON Inspector** — Interactive `TreeView` + `GridView` JSON explorer with live search highlighting, JSONPath copy, and automatic array-to-table conversion.
 ## More Projects
-* **[Portable HTML Slideshow Builder](https://github.com)** — Single-file offline HTML presentation compiler in Python with symbolic 2D grid layouts, Web Audio visualizer, and PDF/PPTX exports.
-* **[jN Notepad++ UI Toolkit (`jn-npp-ui`)](https://github.com)** — ES3 widget toolkit, offline documentation viewer, and SketchPad plugin for Notepad++.
+* **[Portable HTML Slideshow Builder](https://github.com/josipdrazin/html-slideshow-builder)** — Single-file offline HTML presentation compiler in Python with symbolic 2D grid layouts, Web Audio visualizer, and PDF/PPTX exports.
+* **[jN Notepad++ UI Toolkit (`jn-npp-ui`)](https://github.com/josipdrazin/jn-npp-ui)** — ES3 widget toolkit, offline documentation viewer, and SketchPad plugin for Notepad++.
 
 ---
 
