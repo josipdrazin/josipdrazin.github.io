@@ -1194,7 +1194,7 @@
 					toggle.textContent = "▼";
 				} else {
 					var hidden = childBox.classList.toggle("ui-hidden");
-					toggle.textContent = hidden ? "▶" : "▼";
+					toggle.textContent = hidden ? "▸" : "▼";
 				}
 			}
 
