@@ -211,7 +211,7 @@
       }, "project");
       jsonPanel.statusBar.setText("Click any node to inspect JSONPath");
       var nppEdgeDockFrame = document.querySelector('iframe[src="slideshow-demo-npp-edge-dock.html"]');
-      setTimeout(nppEdgeDockFrame.contentWindow.location.reload(), 2000);
+      setTimeout(function() {nppEdgeDockFrame.contentWindow.location.reload();setTimeout(function() {nppEdgeDockFrame.contentWindow.location.reload();}, 2000);}, 2000);
     })();
   </script>
 </body>
