@@ -868,6 +868,7 @@ body {
 	}
 
 	function releaseSlideMedia() {
+		_thumbQueue.length = 0;
 		_heroLoadSeq++;
 		for (const url of _liveSlideUrls.values()) URL.revokeObjectURL(url);
 		_liveSlideUrls.clear();
@@ -951,22 +952,37 @@ body {
 		return pending;
 	}
 
-	function paintThumbCanvas(canvas) {
-		if (!canvas || canvas._thumbLoaded) return;
-		canvas._thumbLoaded = true;
-		_thumbObserver.unobserve(canvas);
+	const _thumbQueue = [];
+	let _thumbDraining = false;
 
-		getThumbBitmap(canvas._mediaSrc)
-			.then(bmp => {
+	function paintThumbCanvas(canvas) {
+		if (!canvas || canvas._thumbQueued) return;
+		canvas._thumbQueued = true;
+		_thumbObserver.unobserve(canvas);
+		_thumbQueue.push(canvas);
+		if (!_thumbDraining) drainThumbQueue();
+	}
+
+	async function drainThumbQueue() {
+		_thumbDraining = true;
+		while (_thumbQueue.length > 0) {
+			const canvas = _thumbQueue.shift();
+			if (!canvas.isConnected) continue; // User already left this slide
+			try {
+				const bmp = await getThumbBitmap(canvas._mediaSrc);
 				canvas.width = bmp.width;
 				canvas.height = bmp.height;
 				canvas.getContext("2d").drawImage(bmp, 0, 0);
-			})
-			.catch(err => {
-				canvas._thumbLoaded = false;
+			} catch (err) {
+				canvas._thumbQueued = false;
 				console.warn("Thumbnail decode failed:", err);
-			});
+			}
+			// Yield back to the main thread between thumbnails so audio & UI never stutter
+			await new Promise(r => setTimeout(r, 16));
+		}
+		_thumbDraining = false;
 	}
+
 
 	// Scope IntersectionObserver directly to the horizontal thumbnail strip
 	const _thumbObserver = new IntersectionObserver((entries) => {
@@ -1691,41 +1707,46 @@ body {
 				const bassNotes = [65.41, 65.41, 82.41, 98.00];
 				const arpNotes = [261.63, 329.63, 392.00, 523.25];
 				let step = 0;
-
-				const playStep = () => {
-					if (!audioCtx || !audioActive) return;
-					const now = audioCtx.currentTime;
-
-					if (step % 2 === 0) {
-						const bOsc = audioCtx.createOscillator();
-						const bGain = audioCtx.createGain();
-						bOsc.type = "triangle";
-						bOsc.frequency.setValueAtTime(bassNotes[(step / 2) % bassNotes.length], now);
-						bGain.gain.setValueAtTime(0.45, now);
-						bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
-						bOsc.connect(bGain);
-						bGain.connect(analyser);
-						bOsc.start(now);
-						bOsc.stop(now + 0.45);
-					}
-
-					const aOsc = audioCtx.createOscillator();
-					const aGain = audioCtx.createGain();
-					aOsc.type = "sine";
-					aOsc.frequency.setValueAtTime(arpNotes[step % arpNotes.length], now);
-					aGain.gain.setValueAtTime(0.14, now);
-					aGain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
-					aOsc.connect(aGain);
-					aGain.connect(analyser);
-					aOsc.start(now);
-					aOsc.stop(now + 0.22);
-
-					step++;
-				};
+				let nextNoteTime = audioCtx.currentTime + 0.05;
+				const stepDur = 0.25;
+				const lookaheadSec = 0.6; // Queue 600ms ahead on the hardware audio clock
 
 				analyser.connect(audioCtx.destination);
-				playStep();
-				synthTimer = setInterval(playStep, 250);
+
+				const scheduleAhead = () => {
+					if (!audioCtx || !audioActive) return;
+					while (nextNoteTime < audioCtx.currentTime + lookaheadSec) {
+						if (step % 2 === 0) {
+							const bOsc = audioCtx.createOscillator();
+							const bGain = audioCtx.createGain();
+							bOsc.type = "triangle";
+							bOsc.frequency.setValueAtTime(bassNotes[(step / 2) % bassNotes.length], nextNoteTime);
+							bGain.gain.setValueAtTime(0.45, nextNoteTime);
+							bGain.gain.exponentialRampToValueAtTime(0.001, nextNoteTime + 0.42);
+							bOsc.connect(bGain);
+							bGain.connect(analyser);
+							bOsc.start(nextNoteTime);
+							bOsc.stop(nextNoteTime + 0.45);
+						}
+
+						const aOsc = audioCtx.createOscillator();
+						const aGain = audioCtx.createGain();
+						aOsc.type = "sine";
+						aOsc.frequency.setValueAtTime(arpNotes[step % arpNotes.length], nextNoteTime);
+						aGain.gain.setValueAtTime(0.14, nextNoteTime);
+						aGain.gain.exponentialRampToValueAtTime(0.001, nextNoteTime + 0.2);
+						aOsc.connect(aGain);
+						aGain.connect(analyser);
+						aOsc.start(nextNoteTime);
+						aOsc.stop(nextNoteTime + 0.22);
+
+						nextNoteTime += stepDur;
+						step++;
+					}
+				};
+
+				scheduleAhead();
+				synthTimer = setInterval(scheduleAhead, 150); 
 			} else if (audioSrc !== null && typeof audioSrc === "object") {
 				// 2. JSON object synth
 				jsonSynth = new JsonSynth(audioCtx, analyser);
