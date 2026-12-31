@@ -1,216 +1,325 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Josip Drazin — Zero-Dependency Developer Tools & UI</title>
-  <style>
-    :root { --bg: #0f172a; --card: #1e293b; --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8; --border: #334155; }
-    * { box-sizing: border-box; }
-    html, body.site-body {
-      margin: 0; padding: 0;
-      display: block !important;
-      overflow: auto !important;
-      height: auto !important;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: var(--bg); color: var(--text); line-height: 1.5;
-    }
-    .container { max-width: 1040px; margin: 0 auto; padding: 32px 20px 60px; }
-    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 1px solid var(--border); padding-bottom: 24px; margin-bottom: 32px; }
-    h1 { margin: 0 0 6px; font-size: 28px; }
-    .subtitle { margin: 0; color: var(--muted); font-size: 15px; }
-    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
-    .btn { display: inline-block; padding: 8px 14px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: 600; border: 1px solid var(--border); color: var(--text); background: var(--card); }
-    .btn:hover { border-color: var(--accent); color: var(--accent); }
-    .btn-donate { background: #0284c7; border-color: #0284c7; color: #fff; }
-    .btn-donate:hover { background: #0369a1; color: #fff; }
-    h2 { font-size: 19px; margin: 32px 0 14px; color: #e2e8f0; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; }
-    .card h3 { margin: 0 0 8px; font-size: 17px; color: var(--accent); }
-    .card p { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
-    .tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #0f172a; color: var(--muted); border: 1px solid var(--border); margin-right: 4px; }
-    .demo-wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-top: 12px; }
-    .demo-box { background: #f5f5f5; color: #111; border-radius: 8px; padding: 10px; border: 1px solid var(--border); }
-    .demo-title { font-size: 13px; font-weight: 700; margin: 0 0 8px; color: #1e293b; }
-    .npui-mount { height: 280px; display: flex; flex-direction: column; }
-    footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--border); text-align: center; color: var(--muted); font-size: 13px; }
-    footer a { color: var(--accent); text-decoration: none; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Josip Drazin — Zero-Dependency Developer Tools & UI</title>
+<style>
+:root { --bg: #0f172a; --card: #1e293b; --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8; --border: #334155; }
+* { box-sizing: border-box; }
+html, body.site-body {
+	margin: 0; padding: 0;
+	display: block !important;
+	overflow: auto !important;
+	height: auto !important;
+	font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+	background: var(--bg); color: var(--text); line-height: 1.5;
+}
+.container { max-width: 1040px; margin: 0 auto; padding: 32px 20px 60px; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 1px solid var(--border); padding-bottom: 24px; margin-bottom: 32px; }
+h1 { margin: 0 0 6px; font-size: 28px; }
+.subtitle { margin: 0; color: var(--muted); font-size: 15px; }
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn { display: inline-block; padding: 8px 14px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: 600; border: 1px solid var(--border); color: var(--text); background: var(--card); cursor: pointer; }
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn-donate { background: #0284c7; border-color: #0284c7; color: #fff; }
+.btn-donate:hover { background: #0369a1; color: #fff; }
+h2 { font-size: 19px; margin: 32px 0 14px; color: #e2e8f0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; }
+.card h3 { margin: 0 0 8px; font-size: 17px; color: var(--accent); }
+.card p { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+.card-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.card-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.card-actions { display: flex; gap: 6px; flex-shrink: 0; margin-left: auto; }
+.card-actions .btn { white-space: nowrap; }
+.tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #0f172a; color: var(--muted); border: 1px solid var(--border); white-space: nowrap; }
+.demo-wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-top: 12px; }
+.demo-box { background: #f5f5f5; color: #111; border-radius: 8px; padding: 10px; border: 1px solid var(--border); }
+.demo-title { font-size: 13px; font-weight: 700; margin: 0 0 8px; color: #1e293b; }
+.npui-mount { height: 280px; display: flex; flex-direction: column; }
+footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--border); text-align: center; color: var(--muted); font-size: 13px; }
+footer a { color: var(--accent); text-decoration: none; }
+</style>
 </head>
 <body class="site-body">
-  <div class="container">
-    <header>
-      <div>
-        <h1>Josip Drazin</h1>
-        <p class="subtitle">Zero-dependency UI tools, browser sidebar extensions &amp; Notepad++ utilities.</p>
-      </div>
-      <div class="btn-row">
-        <a class="btn" href="https://github.com/josipdrazin" target="_blank">GitHub Profile</a>
-        <a class="btn btn-donate" href="https://revolut.me/josipdrazin" target="_blank">&#9829; Support via Revolut</a>
-      </div>
-    </header>
+	<div class="container">
+		<header>
+			<div>
+				<h1>Josip Drazin</h1>
+				<p class="subtitle">Zero-dependency UI tools, browser sidebar extensions &amp; Notepad++ utilities.</p>
+			</div>
+			<div class="btn-row">
+				<a class="btn" href="https://github.com/josipdrazin" target="_blank">GitHub Profile</a>
+				<a class="btn btn-donate" href="https://revolut.me/josipdrazin" target="_blank">♥ Support via Revolut</a>
+			</div>
+		</header>
 
-    <h2>Featured Projects</h2>
-    <div class="grid">
-      <div class="card">
-        <div>
-          <h3>NPUI &amp; Browser DevTools</h3>
-          <p>Zero-dependency JS UI library (<code>GridView</code>, <code>TreeView</code>, declarative <code>Layout()</code> DSL) powering Firefox &amp; Chrome sidebar tools for code outlining and JSON inspection.</p>
-        </div>
-        <div>
-          <span class="tag">JavaScript</span><span class="tag">WebExtensions</span>
-          <a class="btn" style="float:right;padding:3px 10px;" href="https://github.com/josipdrazin/npui-outliner-ext" target="_blank">Repo &rarr;</a>
-        </div>
-      </div>
+		<section id="project-gallery-panel" hidden style="margin-bottom: 32px;">
+			<div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px;">
+				<h2 id="project-gallery-title" style="margin:0; color: var(--accent);"></h2>
+				<button id="project-gallery-close" class="btn" type="button">✕ Close Gallery</button>
+			</div>
+			<div class="demo-box" style="padding: 0; overflow: hidden; background: #0b0d14;">
+				<iframe
+					id="project-gallery-frame"
+					title="Interactive Feature Gallery"
+					style="width: 100%; height: 640px; border: 0; display: block;"
+					allowfullscreen>
+				</iframe>
+			</div>
+		</section>
 
-      <div class="card">
-        <div>
-          <h3>jn-npp-ui</h3>
-          <p>Lightweight UI framework and productivity plugins for Notepad++ (jN), featuring dockable panels, comment bookmarks, code block selection, and SketchPad.</p>
-        </div>
-        <div>
-          <span class="tag">Notepad++</span><span class="tag">jN Plugin</span>
-          <a class="btn" style="float:right;padding:3px 10px;" href="https://github.com/josipdrazin/jn-npp-ui" target="_blank">Repo &rarr;</a>
-        </div>
-      </div>
+		<h2>Featured Projects</h2>
+		<div class="grid">
+			<div class="card">
+				<div>
+					<h3>NPUI &amp; Browser DevTools</h3>
+					<p>Zero-dependency JS UI library (<code>GridView</code>, <code>TreeView</code>, declarative <code>Layout()</code> DSL) powering Firefox &amp; Chrome sidebar tools for code outlining and JSON inspection.</p>
+				</div>
+				<div class="card-footer">
+					<div><span class="tag">JavaScript</span><span class="tag">WebExtensions</span></div>
+					<div class="card-actions">
+						<button class="btn" style="padding:3px 10px;" type="button" data-open-gallery="npui-code-outliner-gallery">Gallery</button>
+						<a class="btn" style="padding:3px 10px;" href="https://github.com/josipdrazin/npui-outliner-ext" target="_blank">Repo &rarr;</a>
+					</div>
+				</div>
+			</div>
 
-      <div class="card">
-        <div>
-          <h3>html-slideshow-builder</h3>
-          <p>Self-contained HTML slideshow and presentation generator built for fast, offline-ready web decks without heavy frameworks.</p>
-        </div>
-        <div>
-          <span class="tag">HTML/JS</span><span class="tag">Slides</span>
-          <a class="btn" style="float:right;padding:3px 10px;" href="https://github.com/josipdrazin/html-slideshow-builder" target="_blank">Repo &rarr;</a>
-        </div>
-      </div>
-      <div class="card">
-        <div>
-          <h3>npp-edge-dock</h3>
-          <p>Dockable Chromium browser panel for Notepad++ featuring live HTML/Markdown preview, instant search across 40,000+ offline docs, and a live slideshow deck builder.</p>
-        </div>
-        <div>
-          <span class="tag">Notepad++</span><span class="tag">Python</span><span class="tag">CDP</span>
-          <a class="btn" style="float:right;padding:3px 10px;" href="https://github.com/josipdrazin/npp-edge-dock" target="_blank">Repo &rarr;</a>
-        </div>
-      </div>
-    </div>
+			<div class="card">
+				<div>
+					<h3>jn-npp-ui</h3>
+					<p>Lightweight UI framework and productivity plugins for Notepad++ (jN), featuring dockable panels, comment bookmarks, code block selection, and SketchPad.</p>
+				</div>
+				<div class="card-footer">
+					<div><span class="tag">Notepad++</span><span class="tag">jN Plugin</span></div>
+					<div class="card-actions">
+						<button class="btn" style="padding:3px 10px;" type="button" data-open-gallery="jn-npp-ui-gallery">Gallery</button>
+						<a class="btn" style="padding:3px 10px;" href="https://github.com/josipdrazin/jn-npp-ui" target="_blank">Repo &rarr;</a>
+					</div>
+				</div>
+			</div>
 
-    <h2>Live Interactive NPUI Demo</h2>
-    <p class="subtitle">Running directly in your browser with zero build tools or external frameworks.</p>
-    <div class="demo-wrap">
-      <div class="demo-box">
-        <div class="demo-title">1. NPUI Code Outliner (Filterable GridView)</div>
-        <div id="demo-outliner" class="npui-mount"></div>
-      </div>
-      <div class="demo-box">
-        <div class="demo-title">2. NPUI JSON Inspector (Live Search TreeView)</div>
-        <div id="demo-json" class="npui-mount"></div>
-      </div>
-    </div>
+			<div class="card">
+				<div>
+					<h3>html-slideshow-builder</h3>
+					<p>Self-contained HTML slideshow and presentation generator built for fast, offline-ready web decks without heavy frameworks.</p>
+				</div>
+				<div class="card-footer">
+					<div><span class="tag">HTML/JS</span><span class="tag">Slides</span></div>
+					<div class="card-actions">
+						<button class="btn" style="padding:3px 10px;" type="button" data-open-gallery="html-slideshow-builder-gallery">Gallery</button>
+						<a class="btn" style="padding:3px 10px;" href="https://github.com/josipdrazin/html-slideshow-builder" target="_blank">Repo &rarr;</a>
+					</div>
+				</div>
+			</div>
 
-    <h2>Live Interactive Slideshow Demo Featuring jN-Notepad++ plugin powered Offline Documentation Viewer (<a style="display:inline;" href="https://github.com/josipdrazin/html-slideshow-builder" target="_blank">html-slideshow-builder</a>)</h2>
-    <p class="subtitle">
-      Compiled from <code>slides.json</code> into a single portable HTML file. Click inside to use arrow keys,
-      <strong>G</strong> for grid overview, <strong>N</strong> for notes, or the audio visualizer button.
-    </p>
-    <div class="demo-box" style="margin-top: 12px; padding: 0; overflow: hidden; background: #0b0d14;">
-      <iframe
-        src="slideshow-demo-html-slideshow-builder.html"
-        title="Portable HTML Slideshow Builder Demo"
-        style="width: 100%; height: 540px; border: 0; display: block;"
-        allow="autoplay; fullscreen"
-        allowfullscreen>
-      </iframe>
-    </div>
-    <h2>Live Interactive Slideshow Demo (<a style="display:inline;" href="https://github.com/josipdrazin/npp-edge-dock" target="_blank">npp-edge-dock</a>)</h2>
-    <p class="subtitle">
-      A native dockable Chromium workspace inside Notepad++ powered by <strong>PythonScript</strong> plugin.
-    </p>
-    <div class="demo-box" style="margin-top: 12px; padding: 0; overflow: hidden; background: #0b0d14;">
-      <iframe
-        src="slideshow-demo-npp-edge-dock.html"
-        title="Portable HTML Slideshow Builder Demo"
-        style="width: 100%; height: 540px; border: 0; display: block;"
-        allow="autoplay; fullscreen"
-        allowfullscreen>
-      </iframe>
-    </div>
+			<div class="card">
+				<div>
+					<h3>npp-edge-dock</h3>
+					<p>Dockable Chromium browser panel for Notepad++ featuring live HTML/Markdown preview, instant search across 40,000+ offline docs, and a live slideshow deck builder.</p>
+				</div>
+				<div class="card-footer">
+					<div><span class="tag">Notepad++</span><span class="tag">Python</span><span class="tag">CDP</span></div>
+					<div class="card-actions">
+						<button class="btn" style="padding:3px 10px;" type="button" data-open-gallery="npp-edge-dock-gallery">Gallery</button>
+						<a class="btn" style="padding:3px 10px;" href="https://github.com/josipdrazin/npp-edge-dock" target="_blank">Repo &rarr;</a>
+					</div>
+				</div>
+			</div>
+		</div>
 
-    <footer>
-      Built with <strong>NPUI.js</strong> &bull;
-      <a href="https://github.com/josipdrazin" target="_blank">GitHub</a> &bull;
-      <a href="https://revolut.me/josipdrazin" target="_blank">Donate via Revolut</a>
-    </footer>
-  </div>
+		<h2>Live Interactive NPUI Demo</h2>
+		<p class="subtitle">Running directly in your browser with zero build tools or external frameworks.</p>
+		<div class="demo-wrap">
+			<div class="demo-box">
+				<div class="demo-title">1. NPUI Code Outliner (Filterable GridView)</div>
+				<div id="demo-outliner" class="npui-mount"></div>
+			</div>
+			<div class="demo-box">
+				<div class="demo-title">2. NPUI JSON Inspector (Live Search TreeView)</div>
+				<div id="demo-json" class="npui-mount"></div>
+			</div>
+		</div>
 
-  <script src="NPUI.js"></script>
-  <script src="NPLangs.js"></script>
-  <script>
-    (function() {
-      // Demo 1: Code Outliner
-      var outlinerPanel = new NPUI.DockPanel({
-        container: "demo-outliner",
-        donateUrl: "https://revolut.me/josipdrazin"
-      });
-      outlinerPanel.Layout(
-        "search@NPUI.TextBox / grid@NPUI.GridView",
-        {
-          search: {
-            placeholder: "Filter sample symbols...",
-            onkeyup: function() { outlinerPanel.grid._applyFilter(); }
-          },
-          grid: {
-            columns: [
-              { label: "Line", key: "displayLine", sortKey: "line" },
-              { label: "Description", key: "desc" },
-              { label: "Tag", key: "tag" }
-            ]
-          }
-        }
-      );
-      outlinerPanel.grid._filterBox = outlinerPanel.search;
-      outlinerPanel.grid.setData([
-        { line: 0, displayLine: "1", desc: "Pinned entry point", tag: "PIN", isCustom: true },
-        { line: 14, displayLine: "15", desc: "initOutliner", tag: "FUNCTION" },
-        { line: 42, displayLine: "43", desc: "Add multi-line Python support", tag: "TODO" },
-        { line: 88, displayLine: "89", desc: "TreeView", tag: "CLASS" }
-      ]);
-      outlinerPanel.statusBar.setText("4 symbols loaded");
+		<h2>Live Interactive Slideshow Demo Featuring jN-Notepad++ plugin powered Offline Documentation Viewer (<a style="display:inline;" href="https://github.com/josipdrazin/html-slideshow-builder" target="_blank">html-slideshow-builder</a>)</h2>
+		<p class="subtitle">
+			Compiled from <code>slides.json</code> into a single portable HTML file. Click inside to use arrow keys,
+			<strong>G</strong> for grid overview, <strong>N</strong> for notes, or the audio visualizer button.
+		</p>
+		<div class="demo-box" style="margin-top: 12px; padding: 0; overflow: hidden; background: #0b0d14;">
+			<iframe
+				src="slideshow-demo-html-slideshow-builder.html"
+				title="Portable HTML Slideshow Builder Demo"
+				style="width: 100%; height: 540px; border: 0; display: block;"
+				allowfullscreen>
+			</iframe>
+		</div>
 
-      // Demo 2: JSON Inspector
-      var jsonPanel = new NPUI.DockPanel({
-        container: "demo-json",
-        donateUrl: "https://revolut.me/josipdrazin"
-      });
-      jsonPanel.Layout(
-        "filter@NPUI.TextBox / tree@NPUI.TreeView",
-        {
-          filter: {
-            placeholder: "Search keys or values...",
-            onkeyup: function() { jsonPanel.tree.filter(jsonPanel.filter.getValue()); }
-          },
-          tree: {
-            height: "100%",
-            expandDepth: 2,
-            onSelect: function(node) {
-              jsonPanel.statusBar.setText("Selected: " + node.path);
-            }
-          }
-        }
-      );
-      jsonPanel.tree.setData({
-        framework: "NPUI",
-        version: "1.0.0",
-        dependencies: 0,
-        extensions: [
-          { name: "NPUI Code Outliner", browsers: ["Firefox", "Chrome"] },
-          { name: "NPUI JSON Inspector", browsers: ["Firefox", "Chrome"] }
-        ]
-      }, "project");
-      jsonPanel.statusBar.setText("Click any node to inspect JSONPath");
-    })();
-  </script>
+		<h2>Live Interactive Slideshow Demo (<a style="display:inline;" href="https://github.com/josipdrazin/npp-edge-dock" target="_blank">npp-edge-dock</a>)</h2>
+		<p class="subtitle">
+			A native dockable Chromium workspace inside Notepad++ powered by <strong>PythonScript</strong> plugin.
+		</p>
+		<div class="demo-box" style="margin-top: 12px; padding: 0; overflow: hidden; background: #0b0d14;">
+			<iframe
+				src="slideshow-demo-npp-edge-dock.html"
+				title="Portable HTML Slideshow Builder Demo"
+				style="width: 100%; height: 540px; border: 0; display: block;"
+				allowfullscreen>
+			</iframe>
+		</div>
+
+		<footer>
+			Built with <strong>NPUI.js</strong> &bull;
+			<a href="https://github.com/josipdrazin" target="_blank">GitHub</a> &bull;
+			<a href="https://revolut.me/josipdrazin" target="_blank">Donate via Revolut</a>
+		</footer>
+	</div>
+	<script src="NPUI.js"></script>
+	<script src="NPLangs.js"></script>
+
+	<script>
+		const GALLERIES = {
+			'npui-code-outliner-gallery': {
+				title: 'NPUI Code Outliner — Feature Gallery',
+				src: 'galleries/npui-code-outliner/index.html'
+			},
+			'jn-npp-ui-gallery': {
+				title: 'jn-npp-ui — Feature Gallery',
+				src: 'galleries/jn-npp-ui/index.html'
+			},
+			'html-slideshow-builder-gallery': {
+				title: 'HTML Slideshow Builder — Feature Gallery',
+				src: 'galleries/html-slideshow-builder/index.html'
+			},
+			'npp-edge-dock-gallery': {
+				title: 'npp-edge-dock — Feature Gallery',
+				src: 'galleries/npp-edge-dock/index.html'
+			},
+			'comments-bookmarks-pythonscript-gallery': {
+				title: 'Comment Bookmarks (PythonScript) — Feature Gallery',
+				src: 'galleries/comments-bookmarks-pythonscript/index.html'
+			}
+		};
+
+		const panel = document.getElementById('project-gallery-panel');
+		const frame = document.getElementById('project-gallery-frame');
+		const titleEl = document.getElementById('project-gallery-title');
+
+		function openProjectGallery(key, slide, img) {
+			const cfg = GALLERIES[key];
+			if (!cfg) return;
+
+			const iframeUrl = new URL(cfg.src, location.href);
+			if (slide) iframeUrl.searchParams.set('slide', slide);
+			if (img) iframeUrl.searchParams.set('img', img);
+
+			titleEl.textContent = cfg.title;
+			frame.src = iframeUrl.toString();
+			panel.hidden = false;
+
+			const pageUrl = new URL(location.href);
+			Object.keys(GALLERIES).forEach(k => pageUrl.searchParams.delete(k));
+			pageUrl.searchParams.set(key, '1');
+			if (slide) pageUrl.searchParams.set('slide', slide);
+			if (img) pageUrl.searchParams.set('img', img);
+			history.replaceState(null, '', pageUrl.toString());
+
+			panel.scrollIntoView({ behavior: 'smooth' });
+		}
+
+		const params = new URLSearchParams(location.search);
+		for (const key of Object.keys(GALLERIES)) {
+			if (params.get(key) === '1') {
+				openProjectGallery(key, params.get('slide'), params.get('img'));
+				break;
+			}
+		}
+
+		document.querySelectorAll('[data-open-gallery]').forEach(btn => {
+			btn.addEventListener('click', () => openProjectGallery(btn.dataset.openGallery));
+		});
+
+		window.addEventListener('message', (e) => {
+			if (!e.data || e.data.type !== 'slideshow-nav') return;
+			const u = new URL(location.href);
+			u.searchParams.set('slide', e.data.slide);
+			if (e.data.img) u.searchParams.set('img', e.data.img);
+			else u.searchParams.delete('img');
+			history.replaceState(null, '', u.toString());
+		});
+
+		document.getElementById('project-gallery-close').onclick = () => {
+			panel.hidden = true;
+			frame.removeAttribute('src');
+			const u = new URL(location.href);
+			Object.keys(GALLERIES).forEach(k => u.searchParams.delete(k));
+			u.searchParams.delete('slide');
+			u.searchParams.delete('img');
+			history.replaceState(null, '', u.toString());
+		};
+
+		// Demo 1: Code Outliner
+		var outlinerPanel = new NPUI.DockPanel({
+			container: "demo-outliner",
+			donateUrl: "https://revolut.me/josipdrazin"
+		});
+		outlinerPanel.Layout(
+			"search@NPUI.TextBox / grid@NPUI.GridView",
+			{
+				search: {
+					placeholder: "Filter sample symbols...",
+					onkeyup: function() { outlinerPanel.grid._applyFilter(); }
+				},
+				grid: {
+					columns: [
+						{ label: "Line", key: "displayLine", sortKey: "line" },
+						{ label: "Description", key: "desc" },
+						{ label: "Tag", key: "tag" }
+					]
+				}
+			}
+		);
+		outlinerPanel.grid._filterBox = outlinerPanel.search;
+		outlinerPanel.grid.setData([
+			{ line: 0, displayLine: "1", desc: "Pinned entry point", tag: "PIN", isCustom: true },
+			{ line: 14, displayLine: "15", desc: "initOutliner", tag: "FUNCTION" },
+			{ line: 42, displayLine: "43", desc: "Add multi-line Python support", tag: "TODO" },
+			{ line: 88, displayLine: "89", desc: "TreeView", tag: "CLASS" }
+		]);
+		outlinerPanel.statusBar.setText("4 symbols loaded");
+
+		// Demo 2: JSON Inspector
+		var jsonPanel = new NPUI.DockPanel({
+			container: "demo-json",
+			donateUrl: "https://revolut.me/josipdrazin"
+		});
+		jsonPanel.Layout(
+			"filter@NPUI.TextBox / tree@NPUI.TreeView",
+			{
+				filter: {
+					placeholder: "Search keys or values...",
+					onkeyup: function() { jsonPanel.tree.filter(jsonPanel.filter.getValue()); }
+				},
+				tree: {
+					height: "100%",
+					expandDepth: 2,
+					onSelect: function(node) {
+						jsonPanel.statusBar.setText("Selected: " + node.path);
+					}
+				}
+			}
+		);
+		jsonPanel.tree.setData({
+			framework: "NPUI",
+			version: "1.0.0",
+			dependencies: 0,
+			extensions: [
+				{ name: "NPUI Code Outliner", browsers: ["Firefox", "Chrome"] },
+				{ name: "NPUI JSON Inspector", browsers: ["Firefox", "Chrome"] }
+			]
+		}, "project");
+		jsonPanel.statusBar.setText("Click any node to inspect JSONPath");
+	</script>
 </body>
 </html>

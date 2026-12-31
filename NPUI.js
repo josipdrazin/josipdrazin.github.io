@@ -1,10 +1,3 @@
-/*  Visit my other projects on github  */
-/* https://github.com/josipdrazin/html-slideshow-builder */
-/* https://github.com/josipdrazin/npp-edge-dock */
-/* https://github.com/josipdrazin/jn-npp-ui */
-/* https://github.com/josipdrazin/npui-json-inspector */
-/* https://github.com/josipdrazin/npui-outliner-ext */
-
 (function() {
 	var _docks = {};
 
@@ -17,6 +10,12 @@
 
 	var DEFAULT_CSS =
 	"body { font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 12px; margin: 0; padding: 6px; background: #f5f5f5; overflow: auto; }" +
+	".npui-dialog{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:270px;max-width:94vw;max-height:85vh;background:#f5f5f5;color:#222222;border:1px solid #888888;box-shadow:0 4px 16px rgba(0,0,0,0.28);z-index:9999;display:flex;flex-direction:column}" +
+	".npui-dialog.ui-hidden{display:none !important}" +
+	".npui-dialog-titlebar{display:flex;align-items:center;justify-content:space-between;padding:5px 8px;font-weight:bold;background:#e8e8e8;border-bottom:1px solid #ababab;user-select:none}" +
+	".npui-dialog-close{background:none;border:none;color:#444;font-size:15px;line-height:1;cursor:pointer;padding:0 4px}" +
+	".npui-dialog-close:hover{color:#000;background:#d8eaf9}" +
+	".npui-dialog-body{padding:8px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}" +
 	".ui-hbox { display: table; width: 100%; table-layout: fixed; margin-bottom: 0px; padding: 3px 0px; position: relative; }" +
 	".ui-hbox-cell { display: table-cell; vertical-align: middle; }" +
 	".ui-hbox-cell-btn { display: table-cell; vertical-align: middle; width: 25px; text-align: right; }" +
@@ -24,9 +23,12 @@
 	".ui-btn { width: 22px; height: 22px; padding: 2px; border: 1px solid transparent; background-color: transparent; background-repeat: no-repeat; background-position: center center; cursor: pointer; box-sizing: border-box; vertical-align: middle; }" +
 	".ui-btn:hover { background-color: #d8eaf9; border-color: #0078d7; }" +
 	".ui-btn:active { background-color: #cce4f7; border-style: inset; }" +
-	".ui-button-object { width: 16px; height: 16px; background-size: 100% 100%; background-color: buttonface; color: buttontext; border: 2px outset buttonface; padding: 1px 1px; cursor: pointer; display: inline-block; }" +
-	".ui-button-object:hover { background-color: #E6F1FB; border-color: #0078d7; }" +
-	".ui-button-object:active { border-style: inset; padding: 2px 0px 0px 2px; }" +
+	".ui-regularbutton { height: 22px; padding: 1px 10px; background-color: buttonface; color: buttontext; border: 2px outset buttonface; font-family: inherit; font-size: 12px; cursor: pointer; box-sizing: border-box; }" +
+	".ui-regularbutton:hover { background-color: #E6F1FB; border-color: #0078d7; }" +
+	".ui-regularbutton:active { border-style: inset; padding: 2px 9px 0px 11px; }" +
+	".ui-iconbutton { width: 16px; height: 16px; background-size: 100% 100%; background-color: buttonface; color: buttontext; border: 2px outset buttonface; padding: 1px 1px; cursor: pointer; display: inline-block; }" +
+	".ui-iconbutton:hover { background-color: #E6F1FB; border-color: #0078d7; }" +
+	".ui-iconbutton:active { border-style: inset; padding: 2px 0px 0px 2px; }" +
 	".ui-list { overflow-y: auto; }" +
 	".ui-list-item { padding: 4px 6px; margin-bottom: 2px; background: #ffffff; border: 1px solid #ddd; cursor: pointer; }" +
 	".ui-list-item:hover { background-color: #e5f1fb; border-color: #0078d7; }" +
@@ -78,7 +80,7 @@
 	".ui-grid-wrap { width: 100%; flex: 1 1 auto; min-height: 0; border: 1px solid #ababab; background: #ffffff; overflow: auto; }" +
 	".ui-hidden { display: none !important; }";
 
-	// --- Base Widget ---
+	/* SECTION: --- Base Widget --- */
 
 	function Widget(parent, tag, props) {
 		this._parent = parent || null;
@@ -109,7 +111,7 @@
 			for (i = 0; i < this._anyListeners.length; i++) {
 				this._anyListeners[i].call(this, evtName, this, domEvent);
 			}
-			}
+		}
 		if (this._win && this._win !== this && this._win._anyListeners) {
 			for (i = 0; i < this._win._anyListeners.length; i++) {
 				this._win._anyListeners[i].call(this._win, evtName, this, domEvent);
@@ -120,28 +122,27 @@
 	Widget.prototype.on = function(evt, fn) {
 		var self = this;
 
-			if (evt === "*") {
-				if (!this._anyListeners) this._anyListeners = [];
-				this._anyListeners.push(fn);
+		if (evt === "*") {
+			if (!this._anyListeners) this._anyListeners = [];
+			this._anyListeners.push(fn);
 
-					if (this._node && !this._wildcardBound) {
-						this._wildcardBound = true;
-						for (var i = 0; i < TRACKED_DOM_EVENTS.length; i++) {
-							(function(evName) {
-								self._node.addEventListener(evName, function(e) {
-									self._emit(evName, e);
-								}, false);
-							})(TRACKED_DOM_EVENTS[i]);
-						}
+			if (this._node && !this._wildcardBound) {
+				this._wildcardBound = true;
+				for (var i = 0; i < TRACKED_DOM_EVENTS.length; i++) {
+					(function(evName) {
+						self._node.addEventListener(evName, function(e) {
+							self._emit(evName, e);
+						}, false);
+					})(TRACKED_DOM_EVENTS[i]);
 				}
-				return this;
+			}
+			return this;
 		}
-
-			if (this._node) {
-				this._node["on" + evt] = function(e) {
-					self._emit(evt, e);
-					return fn.call(self, self, e);
-				};
+		if (this._node) {
+			this._node["on" + evt] = function(e) {
+				self._emit(evt, e);
+				return fn.call(self, self, e);
+			};
 		}
 		return this;
 	};
@@ -210,6 +211,8 @@
 			case "HBox":       return new HBox(containerWidget);
 			case "VBox":       return new VBox(containerWidget);
 			case "TextBox":    return new TextBox(containerWidget, cfg.placeholder);
+			case "Button":     return new Button(containerWidget, cfg.text, cfg.title);
+			case "CheckBox":   return new CheckBox(containerWidget, cfg.text, cfg.checked);
 			case "IconButton": return new IconButton(containerWidget, cfg.icon, cfg.title);
 			case "Label":      return new Label(containerWidget, cfg.text, cfg.className);
 			case "ListView":   return new ListView(containerWidget, cfg.emptyText);
@@ -303,6 +306,8 @@
 		build(dsl, this);
 		return this;
 	};
+
+	/* :SECTION: --- Base Widget --- */
 	
 	function makeVerticalResizer(parent, topWidget, bottomWidget, minPx) {
 		minPx = minPx || 60;
@@ -343,8 +348,62 @@
 		return bar;
 	}
 
+	/* SECTION: --- Dialog --- */
+	function Dialog(parent, title, opts) {
+		if (title && typeof title === "object") {
+			opts = title;
+			title = opts.title;
+		}
+		opts = opts || {};
+		Widget.call(this, parent, "div", {
+			className: "npui-dialog" + (opts.modal !== false ? " npui-dialog-modal" : "")
+		});
 
-	// --- Top-Level DockPanel (Browser Container / Extension SidePanel) ---
+		var header = new Widget(this, "div", { className: "npui-dialog-titlebar" });
+		this._titleNode = new Widget(header, "span", {
+			className: "npui-dialog-title",
+			text: title || "Dialog"
+		});
+
+		if (opts.closable !== false) {
+			var self = this;
+			var closeBtn = new Widget(header, "input", {
+				type: "button",
+				className: "npui-dialog-close",
+				value: "\u00D7"
+			});
+			closeBtn.on("click", function() {
+				self.hide();
+				self._emit("close");
+			});
+		}
+
+		this._body = new Widget(this, "div", { className: "npui-dialog-body" });
+
+		if (opts.hidden !== false) this.hide();
+	}
+	inherit(Dialog, Widget);
+
+	Dialog.prototype._containerNode = function() {
+		return this._body ? this._body._node : this._node;
+	};
+
+	Dialog.prototype.clear = function() {
+		if (this._body && this._body._node) {
+			this._body._node.innerHTML = "";
+			this._body._children = [];
+		}
+		return this;
+	};
+
+	Dialog.prototype.setTitle = function(text) {
+		this._titleNode._node.textContent = text || "";
+	};
+
+
+	/* :SECTION --- Dialog --- */
+
+	/* SECTION: --- Top-Level DockPanel (Browser Container / Extension SidePanel) --- */
 
 	function DockPanel(cfg) {
 		cfg = cfg || {};
@@ -367,10 +426,9 @@
 				? ""
 				: "html, body { height: 100%; margin: 0; padding: 0; overflow: hidden; } " +
 				  "body { padding: 6px; box-sizing: border-box; display: flex; flex-direction: column; } ";
-			styleEl.textContent = hostCss + DEFAULT_CSS + (cfg.css || "");
+			styleEl.textContent = DEFAULT_CSS + (cfg.css || "");
 			document.head.appendChild(styleEl);
 		}
-
 		if (cfg.container) {
 			this._node = (typeof cfg.container === "string")
 				? document.getElementById(cfg.container)
@@ -427,10 +485,13 @@
 		}
 		return this;
 	};
+	
+	/* :SECTION --- Top-Level DockPanel (Browser Container / Extension SidePanel) --- */
 
-	// --- Layout & Controls ---
-		function HBox(parent) {
-			Widget.call(this, parent, "div", { className: "ui-hbox" });
+	/* SECTION: --- Layout & Controls --- */
+
+	function HBox(parent) {
+		Widget.call(this, parent, "div", { className: "ui-hbox" });
 	}
 	inherit(HBox, Widget);
 	function VBox(parent) {
@@ -444,13 +505,26 @@
 	inherit(TextBox, Widget);
 	TextBox.prototype.getValue = function() { return this._node.value; };
 	TextBox.prototype.setValue = function(v) { this._node.value = v; return this; };
+	function Button(parent, text, tooltip) {
+		var cell = new Widget(parent, "div", { className: "ui-hbox-cell-btn" });
+		Widget.call(this, cell, "input", {
+			type: "button",
+			value: text || "",
+			className: "ui-regularbutton",
+			title: tooltip || ""
+		});
+	}
+	inherit(Button, Widget);
+
+	Button.prototype.getText = function() { return this._node.value; };
+	Button.prototype.setText = function(text) { this._node.value = text || ""; };
 	function IconButton(parent, icon, tooltip) {
 		var cell = new Widget(parent, "div", { className: "ui-hbox-cell-btn" });
 		var src = icon || "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 		Widget.call(this, cell, "input", {
 			type: "image",
 			src: src,
-			className: "ui-button-object",
+			className: "ui-iconbutton",
 			title: tooltip || ""
 		});
 	}
@@ -461,6 +535,28 @@
 	inherit(Label, Widget);
 	Label.prototype.getText = function(t) { return this._node.textContent; };
 	Label.prototype.setText = function(t) { this._node.textContent = t; return this; };
+	function CheckBox(parent, labelText, checked) {
+		Widget.call(this, parent, "label", { className: "ui-checkbox-label" });
+		this._input = new Widget(this, "input", { type: "checkbox" });
+		if (checked) this._input._node.checked = true;
+		this._labelSpan = new Widget(this, "span", { text: " " + (labelText || "") });
+	}
+	inherit(CheckBox, Widget);
+
+	CheckBox.prototype.isChecked = function() {
+		return !!this._input._node.checked;
+	};
+
+	CheckBox.prototype.setChecked = function(val) {
+		this._input._node.checked = !!val;
+		return this;
+	};
+
+	CheckBox.prototype.setText = function(text) {
+		this._labelSpan._node.textContent = " " + (text || "");
+		return this;
+	};
+
 	function StatusBar(parent, cfg) {
 		cfg = cfg || {};
 		Widget.call(this, parent, "div", { className: "ui-statusbar" });
@@ -502,6 +598,8 @@
 		});
 		return this;
 	};
+	
+	/* SECTION: --- ListView --- */
 
 	function ListView(parent, emptyText) {
 		Widget.call(this, parent, "div", { className: "ui-list" });
@@ -543,6 +641,9 @@
 		}
 		return this;
 	};
+
+	/* :SECTION: --- ListView --- */
+	
 	function sortObjectsByKey(arr, key, asc) {
 		if (!arr || arr.length <= 1 || !key) return arr;
 		var dir = (asc === false) ? -1 : 1;
@@ -564,7 +665,7 @@
 		});
 		return arr;
 	}
-	// --- PopupMenu ---
+	/* SECTION: --- PopupMenu --- */
 	var _popups = [];
 	function hideAllPopups(exceptMenu) {
 		for (var i = 0; i < _popups.length; i++) {
@@ -607,6 +708,16 @@
 			if (onClick) onClick();
 		});
 		return item;
+	};
+	PopupMenu.prototype.addSeparator = function() {
+		var doc = this._win._doc;
+		var sep = doc.createElement("div");
+		sep.className = "ui-menu-separator-item";
+		sep.style.height = "1px";
+		sep.style.margin = "4px 6px";
+		sep.style.backgroundColor = "rgba(128, 128, 128, 0.35)";
+		this._node.appendChild(sep);
+		return sep;
 	};
 	PopupMenu.prototype.addCheckboxItem = function(label, checked, fn) {
 		var doc = this._win._doc;
@@ -692,13 +803,22 @@
 			}
 		}
 	};
-	// --- SplitPane & GridView ---
+	
+	/* :SECTION: --- PopupMenu --- */
+	
+	/* SECTION: --- SplitPane --- */
+	
 	function SplitPane(parent) {
 		Widget.call(this, parent, "div", { className: "ui-split" });
 		this.left = new Widget(this, "div", { className: "ui-split-left" });
 		this.right = new Widget(this, "div", { className: "ui-split-right" });
 	}
 	inherit(SplitPane, Widget);
+	
+	/* :SECTION: --- SplitPane --- */
+
+	/* SECTION: --- GridView --- */
+
 	function GridView(parent, cfg) {
 		cfg = cfg || {};
 		Widget.call(this, parent, "div", { className: "ui-grid-container" });
@@ -783,6 +903,7 @@
 	GridView.prototype.sortBy = function(key, asc) {
 		this._sortCol = key || null;
 		this._sortAsc = (asc !== false);
+		if (this._onSort) this._onSort(this._sortCol, this._sortAsc);
 		if (this._sortCol) this._applySort();
 		this._renderTable();
 	};
@@ -912,7 +1033,7 @@
 						self._sortAsc = true;
 					}
 					self._applySort();
-					self._renderTable();
+					self.sortBy(self._sortCol, self._sortAsc )
 					if (self._onSort) self._onSort(self._sortCol, self._sortAsc);
 				};
 
@@ -970,6 +1091,10 @@
 	GridView.prototype.onSelect = function(fn) { this._onSelect = fn; return this; };
 	GridView.prototype.onSubmit = function(fn) { this._onSubmit = fn; return this; };
 	GridView.prototype.onSort = function(fn) { this._onSort = fn; return this; };
+
+	/* :SECTION: --- GridView --- */
+	
+	/* SECTION: --- TreeView --- */
 	
 	function TreeView(parent, cfg) {
 		cfg = cfg || {};
@@ -1212,9 +1337,16 @@
 
 		container.appendChild(wrap);
 	};
+	
+	/* :SECTION: --- TreeView --- */
 
-	// --- Public API ---
+	/* :SECTION: --- Layout & Controls --- */
+
+	/* SECTION: --- Public API --- */
 	window.NPUI = {
+		Button: 		Button,
+		CheckBox: 		CheckBox,
+		Dialog: 		Dialog,
 		DockPanel: 		DockPanel,
 		GridView: 		GridView,
 		HBox: 			HBox,
@@ -1230,4 +1362,6 @@
 		VBox: 			VBox,
 		Widget: 		Widget
 	};
+	
+	/* :SECTION: --- Public API --- */
 })();
